@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
-import 'domain/entities/category.dart';
-import 'login_page.dart';
-import 'root_navigation_page.dart';
-import 'theme.dart';
-import 'presentation/viewmodels/main_viewmodel.dart';
-import 'widgets/splash_screen.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/presentation/pages/login_page.dart';
+import 'package:oouchi_stock/presentation/pages/root_navigation_page.dart';
+import 'package:oouchi_stock/core/theme/theme.dart';
+import 'package:oouchi_stock/presentation/viewmodels/main_viewmodel.dart';
+import 'package:oouchi_stock/presentation/widgets/splash_screen.dart';
 
 // アプリのエントリーポイント。初期化処理中はスプラッシュ画面を表示する。
 

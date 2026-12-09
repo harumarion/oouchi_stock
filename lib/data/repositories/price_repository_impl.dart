@@ -1,8 +1,11 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../util/firestore_refs.dart';
+import 'dart:developer';
 
-import '../../domain/entities/price_info.dart';
-import '../../domain/repositories/price_repository.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:oouchi_stock/core/utils/date_time_parser.dart';
+import 'package:oouchi_stock/core/utils/firestore_refs.dart';
+
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 
 /// Firestore を利用した価格情報のリポジトリ実装
 class PriceRepositoryImpl implements PriceRepository {
@@ -85,10 +88,14 @@ class PriceRepositoryImpl implements PriceRepository {
 
   PriceInfo _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
+    final checkedAt = parseDateTime(data['checkedAt']);
+    final expiry = data['expiry'] != null
+        ? parseDateTime(data['expiry'])
+        : checkedAt;
     return PriceInfo(
       id: doc.id,
       inventoryId: data['inventoryId'] ?? '',
-      checkedAt: (data['checkedAt'] as Timestamp).toDate(),
+      checkedAt: checkedAt,
       category: data['category'] ?? '',
       itemType: data['itemType'] ?? '',
       itemName: data['itemName'] ?? '',
@@ -103,25 +110,37 @@ class PriceRepositoryImpl implements PriceRepository {
       memo: data['memo'] ?? '',
       unitPrice: (data['unitPrice'] ?? 0).toDouble(),
       // ドキュメントに存在しない場合は checkedAt を使用
-      expiry: (data['expiry'] as Timestamp?)?.toDate() ??
-          (data['checkedAt'] as Timestamp).toDate(),
+      expiry: expiry,
     );
   }
 
   @override
   /// 価格情報を削除する
   Future<void> deletePriceInfo(String id) async {
-    await userCollection('priceInfos').doc(id).delete();
+    try {
+      await userCollection('priceInfos').doc(id).delete();
+    } catch (e, s) {
+      log('deletePriceInfo failed', error: e, stackTrace: s);
+      rethrow;
+    }
   }
 
   @override
   /// 在庫IDに紐づくセール情報を削除する
   Future<void> deleteByInventoryId(String inventoryId) async {
-    final snapshot = await userCollection('priceInfos')
-        .where('inventoryId', isEqualTo: inventoryId)
-        .get();
-    for (final doc in snapshot.docs) {
-      await doc.reference.delete();
+    try {
+      final snapshot = await userCollection('priceInfos')
+          .where('inventoryId', isEqualTo: inventoryId)
+          .get();
+      if (snapshot.docs.isEmpty) return;
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    } catch (e, s) {
+      log('deleteByInventoryId failed', error: e, stackTrace: s);
+      rethrow;
     }
   }
 }

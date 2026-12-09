@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/buy_item.dart';
-import '../../domain/usecases/add_buy_item.dart';
-import '../../models/sale_item.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/entities/sale_item.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// 買い得リスト画面の状態を管理する ViewModel
 class SaleListViewModel extends ChangeNotifier {

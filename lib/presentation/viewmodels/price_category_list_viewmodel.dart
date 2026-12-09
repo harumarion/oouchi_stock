@@ -4,12 +4,12 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/buy_item.dart';
-import '../../domain/entities/price_info.dart';
-import '../../domain/usecases/add_buy_item.dart';
-import '../../domain/usecases/delete_price_info.dart';
-import '../../domain/usecases/watch_price_by_category.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/delete_price_info.dart';
+import 'package:oouchi_stock/domain/usecases/watch_price_by_category.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// セール情報管理画面のカテゴリタブを管理する ViewModel
 class PriceCategoryListViewModel extends ChangeNotifier {

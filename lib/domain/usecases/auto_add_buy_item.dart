@@ -1,8 +1,8 @@
-import '../entities/inventory.dart';
-import '../entities/price_info.dart';
-import '../entities/buy_item.dart';
-import '../usecases/add_buy_item.dart';
-import 'purchase_decision.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/purchase_decision.dart';
 
 /// 在庫と価格から買い物リストへ自動追加するユースケース
 class AutoAddBuyItem {

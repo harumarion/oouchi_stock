@@ -1,4 +1,4 @@
-import '../entities/price_info.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
 
 /// セール情報を扱うリポジトリ
 abstract class PriceRepository {

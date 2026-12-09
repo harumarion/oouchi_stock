@@ -1,5 +1,5 @@
-import '../entities/category.dart';
-import '../repositories/category_repository.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/repositories/category_repository.dart';
 
 /// カテゴリを新規追加するユースケース
 class AddCategory {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/widgets/ad_banner.dart';
+import 'package:oouchi_stock/presentation/widgets/ad_banner.dart';
 
 void main() {
   // AdBanner ウィジェットが正常に構築されるか確認するテスト

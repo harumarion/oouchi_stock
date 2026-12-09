@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../domain/entities/buy_item.dart';
-import '../../domain/repositories/buy_list_repository.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/repositories/buy_list_repository.dart';
 
 /// SharedPreferences を用いて買い物リストを保存するリポジトリ実装
 /// アプリ全体で同一インスタンスを共有するシングルトンとして実装する
@@ -59,25 +59,25 @@ class BuyListRepositoryImpl implements BuyListRepository {
   /// アイテムを追加して保存
   Future<void> addItem(BuyItem item) async {
     await _init();
-    final prefs = await _prefs;
-    final list = prefs.getStringList(_key) ?? [];
-    if (!list.contains(item.key)) {
-      list.add(item.key);
-      await prefs.setStringList(_key, list);
-      _items = list.map(BuyItem.fromKey).toList();
-      _controller.add(List<BuyItem>.from(_items));
+    // メモリキャッシュに既に存在する場合は SharedPreferences への重複書き込みを回避
+    if (_items.any((e) => e.key == item.key)) {
+      return;
     }
+    _items.add(item);
+    final prefs = await _prefs;
+    await prefs.setStringList(_key, _items.map((e) => e.key).toList());
+    _controller.add(List<BuyItem>.from(_items));
   }
 
   @override
   /// アイテムを削除して保存
   Future<void> removeItem(BuyItem item) async {
     await _init();
+    final beforeLen = _items.length;
+    _items.removeWhere((e) => e.key == item.key);
+    if (_items.length == beforeLen) return;
     final prefs = await _prefs;
-    final list = prefs.getStringList(_key) ?? [];
-    list.remove(item.key);
-    await prefs.setStringList(_key, list);
-    _items = list.map(BuyItem.fromKey).toList();
+    await prefs.setStringList(_key, _items.map((e) => e.key).toList());
     _controller.add(List<BuyItem>.from(_items));
   }
 

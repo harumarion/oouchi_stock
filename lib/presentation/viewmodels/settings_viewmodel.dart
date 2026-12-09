@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../util/firestore_refs.dart';
-import '../../domain/usecases/load_ad_enabled.dart';
-import '../../domain/usecases/save_ad_enabled.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/core/utils/firestore_refs.dart';
+import 'package:oouchi_stock/domain/usecases/load_ad_enabled.dart';
+import 'package:oouchi_stock/domain/usecases/save_ad_enabled.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// 設定画面の状態を管理する ViewModel
 class SettingsViewModel extends ChangeNotifier {
@@ -33,14 +33,18 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// バックアップ・復元日時を読み込む
   Future<void> loadTimes() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final backupStr = prefs.getString('backup_time_\$uid');
-    final restoreStr = prefs.getString('restore_time_\$uid');
-    backupTime = backupStr != null ? DateTime.parse(backupStr) : null;
-    restoredTime = restoreStr != null ? DateTime.parse(restoreStr) : null;
-    notifyListeners();
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      final backupStr = prefs.getString('backup_time_$uid');
+      final restoreStr = prefs.getString('restore_time_$uid');
+      backupTime = backupStr != null ? DateTime.tryParse(backupStr) : null;
+      restoredTime = restoreStr != null ? DateTime.tryParse(restoreStr) : null;
+      notifyListeners();
+    } catch (e, s) {
+      debugPrint('SettingsViewModel.loadTimes failed: $e\n$s');
+    }
   }
 
   /// 広告設定を読み込む

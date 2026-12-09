@@ -1,5 +1,5 @@
-import '../entities/inventory.dart';
-import '../entities/price_info.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
 
 /// 購入判定の種類
 /// emergency: 在庫ゼロ
@@ -46,8 +46,10 @@ class PurchaseDecision {
     if (inv.totalVolume <= 0) {
       return PurchaseDecisionType.emergency;
     }
-    final isSale = price != null && price.salePrice < price.regularPrice;
-    final discount = price != null
+    final isSale = price != null &&
+        price.regularPrice > 0 &&
+        price.salePrice < price.regularPrice;
+    final discount = (price != null && price.regularPrice > 0)
         ? (price.regularPrice - price.salePrice) / price.regularPrice * 100
         : 0.0;
     final days = _daysLeft(inv);

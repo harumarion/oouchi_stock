@@ -1,22 +1,20 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/buy_item.dart';
-import '../../domain/entities/buy_list_condition_settings.dart';
-import '../../domain/entities/category.dart';
-import '../../domain/entities/category_order.dart';
-import '../../domain/entities/inventory.dart';
-import '../../domain/repositories/inventory_repository.dart';
-import '../../domain/repositories/buy_list_repository.dart';
-import '../../domain/usecases/add_buy_item.dart';
-import '../../domain/usecases/remove_buy_item.dart';
-import '../../domain/usecases/watch_buy_items.dart';
-import '../../domain/usecases/update_quantity.dart';
-import '../../domain/usecases/watch_inventory.dart';
-import '../../domain/usecases/calculate_days_left.dart';
-import '../../domain/factory/dependency_factory.dart';
-import '../../util/date_time_parser.dart';
-import '../../util/firestore_refs.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/entities/buy_list_condition_settings.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/repositories/buy_list_repository.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/buy_list_strategy.dart';
+import 'package:oouchi_stock/domain/usecases/calculate_days_left.dart';
+import 'package:oouchi_stock/domain/usecases/remove_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/update_quantity.dart';
+import 'package:oouchi_stock/domain/usecases/watch_buy_items.dart';
+import 'package:oouchi_stock/domain/usecases/watch_inventory.dart';
 
 /// 買い物予報画面の状態を管理する ViewModel
 /// カテゴリ読み込みや条件設定、リスト操作を担当する
@@ -117,43 +115,39 @@ class BuyListViewModel extends ChangeNotifier {
 
   /// 初期データを読み込む
   Future<void> load({List<Category>? initialCategories}) async {
-    await _invSub?.cancel();
-    if (initialCategories != null && initialCategories.isNotEmpty) {
-      categories = await applyCategoryOrder(List<Category>.from(initialCategories));
-    } else {
-      final snapshot = await userCollection('categories')
-          .orderBy('createdAt')
-          .get();
-      categories = snapshot.docs.map((d) {
-        final data = d.data();
-        return Category(
-          id: data['id'] ?? 0,
-          name: data['name'] ?? '',
-          createdAt: parseDateTime(data['createdAt']),
-          color: data['color'],
-        );
-      }).toList();
-      categories = await applyCategoryOrder(categories);
-    }
-    condition = await loadBuyListConditionSettings();
-    // 在庫一覧の監視に備えて手動削除IDを読み込み
-    await _loadIgnored();
-    loaded = true;
-    notifyListeners();
-    final strategy = createStrategy(condition!);
-    // 条件に合致した在庫を監視し、買い物リストへ自動追加
-    _invSub = strategy.watch(repository).listen((list) async {
-      for (final inv in list) {
-        if (_ignoredIds.contains(inv.id)) continue;
-        final item = _factory.createBuyItem(
-          inv.itemName,
-          inv.category,
-          inv.id,
-          BuyItemReason.autoCautious,
-        );
-        await addUsecase(item);
+    try {
+      await _invSub?.cancel();
+      final watchCategories = _factory.createWatchCategories();
+      if (initialCategories != null && initialCategories.isNotEmpty) {
+        categories = await watchCategories.applyOrder(initialCategories);
+      } else {
+        final rawCategories = await _factory.categoryRepository.fetchCategories();
+        categories = await watchCategories.applyOrder(rawCategories);
       }
-    });
+      condition = await _factory.loadBuyListConditionSettings();
+      // 在庫一覧の監視に備えて手動削除IDを読み込み
+      await _loadIgnored();
+      loaded = true;
+      notifyListeners();
+      final strategy = createStrategy(condition!);
+      // 条件に合致した在庫を監視し、買い物リストへ自動追加
+      _invSub = strategy.watch(repository).listen((list) async {
+        for (final inv in list) {
+          if (_ignoredIds.contains(inv.id)) continue;
+          final item = _factory.createBuyItem(
+            inv.itemName,
+            inv.category,
+            inv.id,
+            BuyItemReason.autoCautious,
+          );
+          await addUsecase(item);
+        }
+      });
+    } catch (e, s) {
+      debugPrint('BuyListViewModel.load failed: $e\n$s');
+      loaded = true;
+      notifyListeners();
+    }
   }
 
   /// カテゴリ更新処理

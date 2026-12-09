@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../domain/entities/history_entry.dart';
-import '../../domain/entities/inventory.dart';
-import '../../util/date_time_parser.dart';
+import 'package:oouchi_stock/domain/entities/history_entry.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/core/utils/date_time_parser.dart';
 
 /// Firestoreのドキュメントを在庫エンティティへ変換するマッパー
 class InventoryMapper {

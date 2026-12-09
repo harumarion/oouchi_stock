@@ -1,7 +1,7 @@
-import '../../domain/repositories/inventory_repository.dart';
-import '../../domain/entities/inventory.dart';
-import '../../domain/entities/history_entry.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/history_entry.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// 在庫詳細画面の状態を管理する ViewModel
 class InventoryDetailViewModel {

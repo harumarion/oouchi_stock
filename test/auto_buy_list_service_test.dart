@@ -9,6 +9,8 @@ import 'package:oouchi_stock/domain/usecases/purchase_decision.dart';
 
 class _FakeRepo implements BuyListRepository {
   final List<BuyItem> items = [];
+  final List<String> ignoredIds = [];
+
   @override
   Stream<List<BuyItem>> watchItems() async* {
     yield items;
@@ -22,6 +24,24 @@ class _FakeRepo implements BuyListRepository {
   @override
   Future<void> removeItem(BuyItem item) async {
     items.removeWhere((e) => e.key == item.key);
+  }
+
+  @override
+  Future<void> addIgnoredId(String id) async {
+    if (!ignoredIds.contains(id)) ignoredIds.add(id);
+  }
+
+  @override
+  Future<void> removeIgnoredId(String id) async {
+    ignoredIds.remove(id);
+  }
+
+  @override
+  Future<List<String>> loadIgnoredIds() async => List<String>.from(ignoredIds);
+
+  @override
+  Future<void> removeItemsByInventoryId(String inventoryId) async {
+    items.removeWhere((e) => e.inventoryId == inventoryId);
   }
 }
 

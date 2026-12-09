@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/sale_list_page.dart';
-import 'package:oouchi_stock/widgets/sale_item_card.dart';
+import 'package:oouchi_stock/presentation/pages/sale_list_page.dart';
+import 'package:oouchi_stock/presentation/widgets/sale_item_card.dart';
 
 void main() {
   // セール情報一覧画面を開いた直後の表示をテストする

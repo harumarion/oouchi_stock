@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../domain/repositories/ad_config_repository.dart';
+import 'package:oouchi_stock/domain/repositories/ad_config_repository.dart';
 
 /// SharedPreferences を利用した広告設定リポジトリ
 class AdConfigRepositoryImpl implements AdConfigRepository {

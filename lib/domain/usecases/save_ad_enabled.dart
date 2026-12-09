@@ -1,4 +1,4 @@
-import '../repositories/ad_config_repository.dart';
+import 'package:oouchi_stock/domain/repositories/ad_config_repository.dart';
 
 /// 広告表示設定を保存するユースケース
 class SaveAdEnabled {

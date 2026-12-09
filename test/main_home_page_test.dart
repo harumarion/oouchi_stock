@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/home_page.dart';
+import 'package:oouchi_stock/presentation/pages/home_page.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
-import 'package:oouchi_stock/widgets/category_segmented_button.dart';
+import 'package:oouchi_stock/presentation/widgets/category_segmented_button.dart';
 
 void main() {
   // ホーム画面を表示したときにカテゴリ切り替えボタンが存在することを確認するテスト

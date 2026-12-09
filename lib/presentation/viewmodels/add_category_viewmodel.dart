@@ -2,9 +2,9 @@ import 'dart:math';
 // Flutter の基本ウィジェットとステート管理を使用
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/category.dart';
-import '../../domain/usecases/add_category.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/usecases/add_category.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// カテゴリ追加画面の状態を管理する ViewModel
 class AddCategoryViewModel extends ChangeNotifier {

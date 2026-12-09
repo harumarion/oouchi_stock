@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/inventory.dart';
-import '../../domain/entities/price_info.dart';
-import '../../domain/usecases/update_price_info.dart';
-import '../../domain/usecases/fetch_all_inventory.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/usecases/update_price_info.dart';
+import 'package:oouchi_stock/domain/usecases/fetch_all_inventory.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// セール情報編集画面の状態を管理する ViewModel
 class EditPriceViewModel extends ChangeNotifier {

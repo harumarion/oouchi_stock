@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/price_list_page.dart';
-import 'package:oouchi_stock/price_detail_page.dart';
+import 'package:oouchi_stock/i18n/app_localizations.dart';
+import 'package:oouchi_stock/presentation/pages/price_list_page.dart';
+import 'package:oouchi_stock/presentation/pages/price_detail_page.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
-import 'package:oouchi_stock/widgets/card_menu_button.dart';
+import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 import 'package:oouchi_stock/domain/usecases/watch_price_by_category.dart';
 import 'package:oouchi_stock/presentation/viewmodels/price_category_list_viewmodel.dart';
@@ -236,5 +237,11 @@ class _FakeRepository implements PriceRepository {
       const Stream.empty();
 
   @override
+  Future<void> updatePriceInfo(PriceInfo info) async {}
+
+  @override
   Future<void> deletePriceInfo(String id) async {}
+
+  @override
+  Future<void> deleteByInventoryId(String inventoryId) async {}
 }

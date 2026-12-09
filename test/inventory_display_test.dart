@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
-import 'package:oouchi_stock/util/inventory_display.dart';
+import 'package:oouchi_stock/core/utils/inventory_display.dart';
 
 void main() {
   testWidgets('formatRemainingは数量→単位→総容量の順で表示', (tester) async {

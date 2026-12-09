@@ -1,5 +1,5 @@
-import '../entities/inventory.dart';
-import '../repositories/inventory_repository.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
 
 /// カテゴリの在庫を監視するユースケース
 
