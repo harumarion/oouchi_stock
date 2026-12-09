@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/widgets/settings_menu_button.dart';
+import 'package:oouchi_stock/presentation/widgets/settings_menu_button.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 

@@ -23,6 +23,11 @@ class _FakeRepo implements BuyPredictionRepository {
   Future<void> removeItem(BuyItem item) async {
     items.removeWhere((e) => e.key == item.key);
   }
+
+  @override
+  Future<void> removeItemsByInventoryId(String inventoryId) async {
+    items.removeWhere((e) => e.inventoryId == inventoryId);
+  }
 }
 
 void main() {
@@ -73,12 +78,14 @@ void main() {
   });
 
   test('残り日数少なら慎重対応', () {
-    expect(decision(invWith(1, consumption: 10), price()),
+    expect(decision(invWith(1, consumption: 10), price(sale: 120, regular: 120)),
         PurchaseDecisionType.cautious);
   });
 
   test('在庫十分でセール中はまとめ買いチャンス', () {
-    expect(decision(invWith(3), price(sale: 80, regular: 100)),
+    expect(
+        decision(
+            invWith(3, consumption: 10), price(sale: 80, regular: 100)),
         PurchaseDecisionType.bulkOpportunity);
   });
 

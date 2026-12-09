@@ -23,6 +23,11 @@ class _FakeRepo implements BuyPredictionRepository {
   Future<void> removeItem(BuyItem item) async {
     items.removeWhere((e) => e.key == item.key);
   }
+
+  @override
+  Future<void> removeItemsByInventoryId(String inventoryId) async {
+    items.removeWhere((e) => e.inventoryId == inventoryId);
+  }
 }
 
 Inventory inv(double q, {double consumption = 30}) => Inventory(
@@ -67,7 +72,8 @@ void main() {
             cautiousDays: 3, bestTimeDays: 3, discountPercent: 10));
     await uc(inv(1, consumption: 10), price(150, 100));
     expect(repo.items.length, 1);
-    await uc(inv(3), price(80, 100));
+    // 在庫十分（9日分 > bestTimeDays:3）かつセール価格 → bulkOpportunity で追加される
+    await uc(inv(3, consumption: 10), price(80, 100));
     expect(repo.items.length, 2);
   });
 

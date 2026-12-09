@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oouchi_stock/presentation/viewmodels/main_viewmodel.dart';
-import 'package:oouchi_stock/util/webview_checker.dart';
+import 'package:oouchi_stock/core/utils/webview_checker.dart';
 import 'firebase_test_utils.dart';
 
 void main() {

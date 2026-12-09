@@ -1,4 +1,4 @@
-import '../repositories/price_repository.dart';
+import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 
 /// セール情報を削除するユースケース
 class DeletePriceInfo {

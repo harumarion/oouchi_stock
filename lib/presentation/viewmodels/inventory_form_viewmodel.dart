@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/category.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
 
 /// 在庫追加・編集フォームで必要となるフィールドをまとめたインターフェース
 /// 画面名: 商品登録・編集共通

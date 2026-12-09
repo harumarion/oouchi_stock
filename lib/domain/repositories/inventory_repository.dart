@@ -1,5 +1,5 @@
-import '../entities/inventory.dart';
-import '../entities/history_entry.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/history_entry.dart';
 
 /// 在庫データを操作するリポジトリ
 abstract class InventoryRepository {

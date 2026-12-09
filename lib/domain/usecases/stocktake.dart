@@ -1,4 +1,4 @@
-import '../repositories/inventory_repository.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
 
 /// 棚卸しを行うユースケース
 

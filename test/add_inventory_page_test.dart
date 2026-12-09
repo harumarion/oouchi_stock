@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:oouchi_stock/add_inventory_page.dart';
+import 'package:oouchi_stock/presentation/pages/add_inventory_page.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 
 void main() {
@@ -88,7 +88,7 @@ void main() {
     await tester.pump();
     final dropdown = tester.widget<DropdownButtonFormField<String>>(
         find.byType(DropdownButtonFormField<String>).first);
-    expect(dropdown.initialValue ?? dropdown.value, 'その他');
+    expect(dropdown.initialValue, 'その他');
   });
 
   // Navigator.canPop が false の場合でも画面が消えないことを確認するテスト

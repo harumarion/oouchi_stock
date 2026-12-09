@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/price_history_page.dart';
+import 'package:oouchi_stock/presentation/pages/price_history_page.dart';
 import 'package:oouchi_stock/presentation/viewmodels/price_history_viewmodel.dart';
-import 'package:oouchi_stock/theme.dart';
+import 'package:oouchi_stock/core/theme/theme.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
 import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 import 'package:oouchi_stock/domain/usecases/delete_price_info.dart';
@@ -106,7 +106,13 @@ class _FakeRepository implements PriceRepository {
       ]);
 
   @override
+  Future<void> updatePriceInfo(PriceInfo info) async {}
+
+  @override
   Future<void> deletePriceInfo(String id) async {}
+
+  @override
+  Future<void> deleteByInventoryId(String inventoryId) async {}
 }
 
 class _FakeViewModel extends PriceHistoryViewModel {

@@ -1,4 +1,4 @@
-import '../entities/buy_item.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
 
 /// 買い物予報リストを操作するリポジトリ
 abstract class BuyPredictionRepository {

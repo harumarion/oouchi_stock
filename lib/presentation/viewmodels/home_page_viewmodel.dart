@@ -1,21 +1,19 @@
 import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import '../../domain/entities/buy_item.dart';
-import '../../util/firestore_refs.dart';
-import '../../util/date_time_parser.dart';
-import '../../domain/entities/inventory.dart';
-import '../../domain/entities/category.dart';
-import '../../domain/entities/category_order.dart';
-import '../../domain/entities/buy_list_condition_settings.dart';
-import '../../domain/usecases/calculate_days_left.dart';
-import '../../domain/usecases/watch_inventory.dart';
-import '../../domain/usecases/add_buy_item.dart';
-import '../../domain/usecases/watch_prediction_items.dart';
-import '../../domain/usecases/remove_prediction_item.dart';
-import '../../domain/factory/dependency_factory.dart';
 
-/// ホーム画面の状態を管理する ViewModel
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/entities/buy_list_condition_settings.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/calculate_days_left.dart';
+import 'package:oouchi_stock/domain/usecases/remove_prediction_item.dart';
+import 'package:oouchi_stock/domain/usecases/watch_categories.dart';
+import 'package:oouchi_stock/domain/usecases/watch_inventory.dart';
+import 'package:oouchi_stock/domain/usecases/watch_prediction_items.dart';
+
+/// ホーム画面（買い物予報画面）の状態を管理する ViewModel
 class HomePageViewModel extends ChangeNotifier {
   /// カテゴリ一覧
   List<Category> categories = [];
@@ -23,13 +21,16 @@ class HomePageViewModel extends ChangeNotifier {
   /// 読み込み完了フラグ
   bool categoriesLoaded = false;
 
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _catSub;
+  StreamSubscription<List<Category>>? _catSub;
 
   /// 買い物予報条件
   BuyListConditionSettings? conditionSettings;
 
   /// DI ファクトリ（ホーム画面全体で利用するユースケース生成用）
   final DependencyFactory _factory;
+
+  /// カテゴリ監視ユースケース
+  final WatchCategories _watchCategories;
 
   /// 残り日数計算ユースケース
   final CalculateDaysLeft _calcUsecase;
@@ -48,13 +49,14 @@ class HomePageViewModel extends ChangeNotifier {
 
   HomePageViewModel({DependencyFactory? factory})
       : _factory = factory ?? DependencyFactory.instance,
+        _watchCategories =
+            (factory ?? DependencyFactory.instance).createWatchCategories(),
         _calcUsecase =
             (factory ?? DependencyFactory.instance).createCalculateDaysLeft(),
         _watchInventory =
             (factory ?? DependencyFactory.instance).createWatchInventory(),
         _addBuyItem =
             (factory ?? DependencyFactory.instance).createAddBuyItem() {
-    // ホーム画面表示時に予報関連ユースケースをファクトリから取得
     watchPrediction = _factory.createWatchPredictionItems();
     removePrediction = _factory.createRemovePredictionItem();
   }
@@ -102,35 +104,30 @@ class HomePageViewModel extends ChangeNotifier {
 
   /// カテゴリ情報を読み込む
   Future<void> loadCategories(List<Category>? initial) async {
+    await _catSub?.cancel();
     if (initial != null && initial.isNotEmpty) {
-      categories = List<Category>.from(initial);
-      categories = await applyCategoryOrder(categories);
+      categories = await _watchCategories.applyOrder(initial);
       categoriesLoaded = true;
       notifyListeners();
     } else {
-      _catSub = userCollection('categories')
-          .orderBy('createdAt')
-          .snapshots()
-          .listen((snapshot) async {
-        var list = snapshot.docs.map((d) {
-          final data = d.data();
-          return Category(
-            id: data['id'] ?? 0,
-            name: data['name'] ?? '',
-            createdAt: parseDateTime(data['createdAt']),
-          );
-        }).toList();
-        list = await applyCategoryOrder(list);
-        categories = list;
-        categoriesLoaded = true;
-        notifyListeners();
-      });
+      _catSub = _watchCategories().listen(
+        (list) {
+          categories = list;
+          categoriesLoaded = true;
+          notifyListeners();
+        },
+        onError: (e, s) {
+          debugPrint('HomePageViewModel.loadCategories failed: $e\n$s');
+          categoriesLoaded = true;
+          notifyListeners();
+        },
+      );
     }
   }
 
   /// 買い物予報条件を読み込む
   Future<void> loadCondition() async {
-    final s = await loadBuyListConditionSettings();
+    final s = await _factory.loadBuyListConditionSettings();
     conditionSettings = s;
     notifyListeners();
   }

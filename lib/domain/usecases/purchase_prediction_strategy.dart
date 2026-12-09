@@ -1,5 +1,5 @@
 // 購入予測を計算するユースケース群
-import '../entities/history_entry.dart';
+import 'package:oouchi_stock/domain/entities/history_entry.dart';
 
 /// 購入予測日を計算するストラテジー
 abstract class PurchasePredictionStrategy {

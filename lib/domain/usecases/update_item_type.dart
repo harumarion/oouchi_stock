@@ -1,5 +1,5 @@
-import '../entities/item_type.dart';
-import '../repositories/item_type_repository.dart';
+import 'package:oouchi_stock/domain/entities/item_type.dart';
+import 'package:oouchi_stock/domain/repositories/item_type_repository.dart';
 
 /// 品種を更新するユースケース
 class UpdateItemType {

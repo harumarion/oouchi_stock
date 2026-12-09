@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/util/unit_localization.dart';
+import 'package:oouchi_stock/core/utils/unit_localization.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
-import 'package:oouchi_stock/util/constants.dart';
+import 'package:oouchi_stock/core/utils/constants.dart';
 
 void main() {
   // 新しく追加した単位がローカライズされるかを確認

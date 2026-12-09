@@ -9,10 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oouchi_stock/main.dart';
 import 'package:oouchi_stock/presentation/viewmodels/main_viewmodel.dart';
-import 'package:oouchi_stock/add_category_page.dart';
+import 'package:oouchi_stock/presentation/pages/add_category_page.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
-import 'package:oouchi_stock/theme.dart';
-import 'package:oouchi_stock/widgets/splash_screen.dart';
+import 'package:oouchi_stock/core/theme/theme.dart';
+import 'package:oouchi_stock/presentation/widgets/splash_screen.dart';
 import 'firebase_test_utils.dart';
 
 /// テスト用のダミー MainViewModel。通信や初期化処理を行わない。

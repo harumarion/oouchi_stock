@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/inventory_page.dart' show InventoryPage, InventoryList;
+import 'package:oouchi_stock/presentation/pages/inventory_page.dart' show InventoryPage, InventoryList;
 import 'package:oouchi_stock/domain/entities/category.dart';
-import 'package:oouchi_stock/widgets/settings_menu_button.dart';
-import 'package:oouchi_stock/widgets/category_segmented_button.dart';
+import 'package:oouchi_stock/presentation/widgets/settings_menu_button.dart';
+import 'package:oouchi_stock/presentation/widgets/category_segmented_button.dart';
 
 void main() {
   testWidgets('InventoryPage 検索バー表示', (WidgetTester tester) async {

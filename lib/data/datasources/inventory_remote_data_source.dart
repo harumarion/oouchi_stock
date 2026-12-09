@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../util/firestore_refs.dart';
+import 'package:oouchi_stock/core/utils/firestore_refs.dart';
 
 /// Firestoreへの在庫関連アクセスを担当するデータソース
 /// 在庫一覧画面や在庫詳細画面が利用する永続化処理を集約する
@@ -34,13 +35,21 @@ class InventoryRemoteDataSource {
   /// Firestoreに在庫を追加し、履歴も初期登録する
   Future<String> addInventory(
       Map<String, dynamic> inventoryData, double initialQuantity) async {
-    final doc = await _collection.add(inventoryData);
-    await doc.collection('history').add({
-      'type': 'add',
-      'quantity': initialQuantity,
-      'timestamp': Timestamp.now(),
-    });
-    return doc.id;
+    try {
+      final doc = _collection.doc();
+      final batch = FirebaseFirestore.instance.batch();
+      batch.set(doc, inventoryData);
+      batch.set(doc.collection('history').doc(), {
+        'type': 'add',
+        'quantity': initialQuantity,
+        'timestamp': Timestamp.now(),
+      });
+      await batch.commit();
+      return doc.id;
+    } catch (e, stackTrace) {
+      log('failed to add inventory', error: e, stackTrace: stackTrace);
+      rethrow;
+    }
   }
 
   /// 在庫数量を変更し履歴を記録する
@@ -60,11 +69,12 @@ class InventoryRemoteDataSource {
       final diffVolume = amount * volume;
       final afterVolume = beforeVolume + diffVolume;
 
-      await doc.update({
+      final batch = FirebaseFirestore.instance.batch();
+      batch.update(doc, {
         'quantity': after,
         'totalVolume': afterVolume,
       });
-      await doc.collection('history').add({
+      batch.set(doc.collection('history').doc(), {
         'type': type,
         'quantity': diffVolume.abs(),
         'before': beforeVolume,
@@ -72,9 +82,12 @@ class InventoryRemoteDataSource {
         'diff': diffVolume,
         'timestamp': Timestamp.now(),
       });
-      await _recalculateMonthlyConsumption(id);
+      await batch.commit();
+      // 月次消費量の再計算はバックグラウンドで実行し、ボタン操作の応答速度を優先する
+      unawaited(_recalculateMonthlyConsumption(id));
     } catch (e, stackTrace) {
-      log('failed to update inventory quantity', error: e, stackTrace: stackTrace);
+      log('failed to update inventory quantity',
+          error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -82,7 +95,12 @@ class InventoryRemoteDataSource {
   /// 在庫情報を更新する
   Future<void> updateInventory(
       String id, Map<String, dynamic> updateData) async {
-    await _collection.doc(id).update(updateData);
+    try {
+      await _collection.doc(id).update(updateData);
+    } catch (e, stackTrace) {
+      log('failed to update inventory', error: e, stackTrace: stackTrace);
+      rethrow;
+    }
   }
 
   /// 個別の在庫ドキュメントを監視する
@@ -106,34 +124,52 @@ class InventoryRemoteDataSource {
   Future<void> stocktake(
       String id, double before, double after, double diff) async {
     final doc = _collection.doc(id);
-    final snapshot = await doc.get();
-    final data = snapshot.data();
-    final volume = (data?['volume'] ?? 0).toDouble();
-    final beforeVolume = before * volume;
-    final afterVolume = after * volume;
-    final diffVolume = diff * volume;
-    await doc.update({
-      'quantity': after,
-      'totalVolume': afterVolume,
-    });
-    await doc.collection('history').add({
-      'type': 'stocktake',
-      'before': beforeVolume,
-      'after': afterVolume,
-      'diff': diffVolume,
-      'timestamp': Timestamp.now(),
-    });
-    await _recalculateMonthlyConsumption(id);
+    try {
+      final snapshot = await doc.get();
+      final data = snapshot.data();
+      if (data == null) {
+        log('inventory document not found for stocktake id=$id');
+        return;
+      }
+      final volume = (data['volume'] ?? 0).toDouble();
+      final beforeVolume = before * volume;
+      final afterVolume = after * volume;
+      final diffVolume = diff * volume;
+      final batch = FirebaseFirestore.instance.batch();
+      batch.update(doc, {
+        'quantity': after,
+        'totalVolume': afterVolume,
+      });
+      batch.set(doc.collection('history').doc(), {
+        'type': 'stocktake',
+        'before': beforeVolume,
+        'after': afterVolume,
+        'diff': diffVolume,
+        'timestamp': Timestamp.now(),
+      });
+      await batch.commit();
+      unawaited(_recalculateMonthlyConsumption(id));
+    } catch (e, stackTrace) {
+      log('failed to stocktake inventory', error: e, stackTrace: stackTrace);
+      rethrow;
+    }
   }
 
   /// 在庫を削除する
   Future<void> deleteInventory(String id) async {
     final doc = _collection.doc(id);
-    final history = await doc.collection('history').get();
-    for (final record in history.docs) {
-      await record.reference.delete();
+    try {
+      final history = await doc.collection('history').get();
+      final batch = FirebaseFirestore.instance.batch();
+      for (final record in history.docs) {
+        batch.delete(record.reference);
+      }
+      batch.delete(doc);
+      await batch.commit();
+    } catch (e, stackTrace) {
+      log('failed to delete inventory', error: e, stackTrace: stackTrace);
+      rethrow;
     }
-    await doc.delete();
   }
 
   /// 残量が閾値以下の在庫を監視する
@@ -148,20 +184,25 @@ class InventoryRemoteDataSource {
 
   /// 履歴から月あたりの消費量を再計算する内部処理
   Future<void> _recalculateMonthlyConsumption(String id) async {
-    final monthAgo = DateTime.now().subtract(const Duration(days: 30));
-    final history = await _collection
-        .doc(id)
-        .collection('history')
-        .where('timestamp',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(monthAgo))
-        .get();
-    double used = 0;
-    for (final doc in history.docs) {
-      final data = doc.data();
-      if (data['type'] == 'used') {
-        used += (data['diff'] ?? 0).abs().toDouble();
+    try {
+      final monthAgo = DateTime.now().subtract(const Duration(days: 30));
+      final history = await _collection
+          .doc(id)
+          .collection('history')
+          .where('timestamp',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(monthAgo))
+          .get();
+      double used = 0;
+      for (final doc in history.docs) {
+        final data = doc.data();
+        if (data['type'] == 'used') {
+          used += (data['diff'] ?? 0).abs().toDouble();
+        }
       }
+      await _collection.doc(id).update({'monthlyConsumption': used});
+    } catch (e, stackTrace) {
+      log('failed to recalculate monthly consumption',
+          error: e, stackTrace: stackTrace);
     }
-    await _collection.doc(id).update({'monthlyConsumption': used});
   }
 }

@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../domain/entities/history_entry.dart';
-import '../../domain/entities/inventory.dart';
-import '../../domain/repositories/inventory_repository.dart';
-import '../datasources/inventory_remote_data_source.dart';
-import '../mappers/inventory_mapper.dart';
+import 'package:oouchi_stock/domain/entities/history_entry.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
+import 'package:oouchi_stock/data/datasources/inventory_remote_data_source.dart';
+import 'package:oouchi_stock/data/mappers/inventory_mapper.dart';
 
 /// Firestore実装の在庫リポジトリ
 /// 在庫関連画面全体で利用されるデータ取得・更新処理の窓口

@@ -1,7 +1,7 @@
-import '../repositories/inventory_repository.dart';
-import '../repositories/price_repository.dart';
-import '../repositories/buy_list_repository.dart';
-import '../repositories/buy_prediction_repository.dart';
+import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
+import 'package:oouchi_stock/domain/repositories/price_repository.dart';
+import 'package:oouchi_stock/domain/repositories/buy_list_repository.dart';
+import 'package:oouchi_stock/domain/repositories/buy_prediction_repository.dart';
 
 /// 在庫削除時に関連データもまとめて削除するユースケース
 class DeleteInventoryWithRelations {

@@ -1,10 +1,10 @@
 // Flutter の基本ウィジェットとステート管理を使用
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/item_type.dart';
-import '../../domain/entities/category.dart';
-import '../../domain/usecases/update_item_type.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/item_type.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/usecases/update_item_type.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// 品種編集画面の状態を管理する ViewModel
 class EditItemTypeViewModel extends ChangeNotifier {

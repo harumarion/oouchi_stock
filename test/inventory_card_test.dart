@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/widgets/inventory_card.dart';
-import 'package:oouchi_stock/widgets/card_menu_button.dart';
+import 'package:oouchi_stock/i18n/app_localizations.dart';
+import 'package:oouchi_stock/presentation/widgets/inventory_card.dart';
+import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
 
 void main() {

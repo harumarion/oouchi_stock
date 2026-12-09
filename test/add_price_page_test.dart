@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/add_price_page.dart';
+import 'package:oouchi_stock/presentation/pages/add_price_page.dart';
 
 void main() {
   testWidgets('在庫がない場合は商品追加ボタンを表示', (WidgetTester tester) async {

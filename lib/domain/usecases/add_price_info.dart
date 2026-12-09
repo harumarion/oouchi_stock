@@ -1,5 +1,5 @@
-import '../entities/price_info.dart';
-import '../repositories/price_repository.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 
 /// セール情報を追加するユースケース
 class AddPriceInfo {

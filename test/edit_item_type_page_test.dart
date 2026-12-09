@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/edit_item_type_page.dart';
+import 'package:oouchi_stock/presentation/pages/edit_item_type_page.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/domain/entities/item_type.dart';
 

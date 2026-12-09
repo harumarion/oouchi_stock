@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/language_settings_page.dart';
+import 'package:oouchi_stock/presentation/pages/language_settings_page.dart';
 
 void main() {
   testWidgets('LanguageSettingsPage 表示', (tester) async {

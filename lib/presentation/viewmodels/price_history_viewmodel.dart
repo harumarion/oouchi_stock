@@ -1,7 +1,7 @@
-import '../../domain/entities/price_info.dart';
-import '../../domain/usecases/delete_price_info.dart';
-import '../../domain/usecases/watch_price_by_type.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/usecases/delete_price_info.dart';
+import 'package:oouchi_stock/domain/usecases/watch_price_by_type.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// セール情報履歴画面の状態を管理する ViewModel
 class PriceHistoryViewModel {

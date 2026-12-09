@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:oouchi_stock/util/date_time_parser.dart';
+import 'package:oouchi_stock/core/utils/date_time_parser.dart';
 
 void main() {
   test('Timestamp と String から DateTime を解析できる', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/price_detail_page.dart';
+import 'package:oouchi_stock/presentation/pages/price_detail_page.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
-import 'package:oouchi_stock/edit_price_page.dart';
+import 'package:oouchi_stock/presentation/pages/edit_price_page.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 
 void main() {

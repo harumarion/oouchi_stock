@@ -1,11 +1,11 @@
 // Flutter の基本ウィジェットとステート管理を使用
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/inventory.dart';
-import '../../domain/entities/price_info.dart';
-import '../../domain/usecases/add_price_info.dart';
-import '../../domain/usecases/fetch_all_inventory.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/entities/price_info.dart';
+import 'package:oouchi_stock/domain/usecases/add_price_info.dart';
+import 'package:oouchi_stock/domain/usecases/fetch_all_inventory.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// セール情報追加画面の状態を管理する ViewModel
 class AddPriceViewModel extends ChangeNotifier {

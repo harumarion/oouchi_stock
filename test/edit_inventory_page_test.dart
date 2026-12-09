@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/edit_inventory_page.dart';
+import 'package:oouchi_stock/presentation/pages/edit_inventory_page.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 
 void main() {
@@ -14,7 +14,6 @@ void main() {
         itemType: '消耗品',
         quantity: 1,
         volume: 1,
-        totalVolume: 1,
         unit: '個',
         note: '',
       ),
@@ -32,7 +31,6 @@ void main() {
         itemType: '柔軟剤',
         quantity: 1,
         volume: 1,
-        totalVolume: 1,
         unit: '個',
         note: '',
       ),
@@ -53,7 +51,6 @@ void main() {
           itemType: '存在しない品種',
           quantity: 1,
           volume: 1,
-          totalVolume: 1,
           unit: '個',
           note: '',
           categories: [cat],
@@ -63,7 +60,7 @@ void main() {
     await tester.pump();
     final dropdown = tester.widget<DropdownButtonFormField<String>>(
         find.byType(DropdownButtonFormField<String>).first);
-    expect(dropdown.initialValue ?? dropdown.value, '存在しない品種');
+    expect(dropdown.initialValue, '存在しない品種');
   });
 
   testWidgets('容量入力欄が表示される', (WidgetTester tester) async {
@@ -77,7 +74,6 @@ void main() {
           itemType: '柔軟剤',
           quantity: 2,
           volume: 1.5,
-          totalVolume: 3,
           unit: '個',
           note: '',
           categories: [cat],

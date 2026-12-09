@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/buy_list_page.dart';
-import 'package:oouchi_stock/widgets/buy_list_card.dart';
+import 'package:oouchi_stock/presentation/pages/buy_list_page.dart';
+import 'package:oouchi_stock/presentation/widgets/buy_list_card.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/presentation/viewmodels/buy_list_viewmodel.dart';
 import 'package:shared_preferences/shared_preferences.dart';

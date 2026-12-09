@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/widgets/inventory_dropdown.dart';
+import 'package:oouchi_stock/presentation/widgets/inventory_dropdown.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
 
 void main() {

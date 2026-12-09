@@ -4,16 +4,14 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/buy_item.dart';
-import '../../domain/entities/inventory.dart';
-import '../../domain/usecases/add_buy_item.dart';
-import '../../domain/usecases/delete_inventory_with_relations.dart';
-import '../../domain/usecases/stocktake.dart';
-import '../../domain/usecases/update_quantity.dart';
-import '../../domain/usecases/watch_inventories.dart';
-import '../../domain/usecases/watch_inventory.dart';
-import '../../domain/usecases/watch_price_by_type.dart';
-import '../../domain/factory/dependency_factory.dart';
+import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/domain/usecases/add_buy_item.dart';
+import 'package:oouchi_stock/domain/usecases/delete_inventory_with_relations.dart';
+import 'package:oouchi_stock/domain/usecases/stocktake.dart';
+import 'package:oouchi_stock/domain/usecases/update_quantity.dart';
+import 'package:oouchi_stock/domain/usecases/watch_inventories.dart';
+import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
 /// 在庫一覧の1タブ分の状態を管理する ViewModel
 /// 検索バーやスワイプ削除など、在庫一覧画面の操作を集約する
