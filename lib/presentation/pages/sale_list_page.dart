@@ -4,23 +4,38 @@ import 'package:oouchi_stock/presentation/viewmodels/sale_list_viewmodel.dart';
 import 'package:oouchi_stock/core/utils/localization_extensions.dart';
 import 'package:oouchi_stock/presentation/widgets/sale_item_card.dart';
 
-/// 買い得リスト画面
+/// @brief 買い得リスト画面（SaleListPage）
+///
+/// 画面名: 買い得リスト画面
+/// セール対象商品の検索・通知トグル・並び替えメニューおよび買い物リスト追加カード一覧を提供する
 class SaleListPage extends StatefulWidget {
+  /// @brief SaleListPage のコンストラクタ
+  /// @param key ウィジェットキー
   const SaleListPage({super.key});
 
+  /// @brief 買い得リスト画面の状態管理クラスを生成する
+  /// @return 生成された _SaleListPageState インスタンス
   @override
   State<SaleListPage> createState() => _SaleListPageState();
 }
 
+/// @brief SaleListPage の状態管理クラス
+///
+/// 買い得リスト用 ViewModel の保持・通知設定やソート変更に応じた画面再描画を制御する
 class _SaleListPageState extends State<SaleListPage> {
+  /// _viewModel: 買い得リストの検索・並び替え・通知設定・追加処理を管理する ViewModel
   late final SaleListViewModel _viewModel;
 
+  /// @brief 画面初期化時に ViewModel を生成し変更リスナーを登録する
   @override
   void initState() {
     super.initState();
     _viewModel = SaleListViewModel()..addListener(() { if (mounted) setState(() {}); });
   }
 
+  /// @brief 買い得リスト画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 通知/ソートボタン・検索バー・セールカード一覧を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

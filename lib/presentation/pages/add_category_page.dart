@@ -4,19 +4,29 @@ import 'package:oouchi_stock/i18n/app_localizations.dart';
 import 'package:oouchi_stock/presentation/viewmodels/add_category_viewmodel.dart';
 import 'package:oouchi_stock/presentation/widgets/color_picker.dart';
 
-/// カテゴリを追加する画面。
-/// 入力されたカテゴリ名を Firestore の `categories` コレクションに保存する。
+/// @brief カテゴリ追加画面（AddCategoryPage）
+///
+/// 画面名: カテゴリ追加画面
+/// 入力されたカテゴリ名および選択カラーを Firestore の `categories` コレクションに保存する
 class AddCategoryPage extends StatefulWidget {
+  /// @brief AddCategoryPage のコンストラクタ
+  /// @param key ウィジェットキー
   const AddCategoryPage({super.key});
 
+  /// @brief カテゴリ追加画面の状態管理クラスを生成する
+  /// @return 生成された _AddCategoryPageState インスタンス
   @override
   State<AddCategoryPage> createState() => _AddCategoryPageState();
 }
 
+/// @brief AddCategoryPage の状態管理クラス
+///
+/// カテゴリ名入力・カラー選択・保存ボタン押下時のバリデーションおよび保存処理を制御する
 class _AddCategoryPageState extends State<AddCategoryPage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final AddCategoryViewModel _viewModel;
 
+  /// @brief 画面初期化時に ViewModel を生成し変更リスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -26,12 +36,16 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
     });
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
+  /// @brief カテゴリ追加画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return カテゴリ名入力・カラーピッカー・保存ボタンを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(

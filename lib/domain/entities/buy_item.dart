@@ -1,7 +1,6 @@
-/// 買い物リストの1項目を表すエンティティ
-/// [inventoryId] が存在する場合、在庫データとの関連を示す
-
-/// 追加理由を表す列挙型
+/// @brief BuyItemReason: 買い物リストへの追加理由を表す列挙型
+///
+/// 手動追加や各種画面からの追加、自動追加の種別を識別するために使用する。
 enum BuyItemReason {
   /// 手動追加
   manual,
@@ -21,21 +20,28 @@ enum BuyItemReason {
   autoBulk,
 }
 
-/// 買い物リストの1項目を表すエンティティ
-/// [inventoryId] が存在する場合、在庫データとの関連を示す
+/// @brief BuyItem: 買い物リストの1項目を表すエンティティ
+///
+/// 商品名・カテゴリ・紐づく在庫ID（[inventoryId]）・追加理由を保持し、
+/// 買い物リストおよび買い物予報リストの項目として利用される。
 class BuyItem {
-  /// 商品名
+  /// name: 商品名
   final String name;
 
-  /// カテゴリ名
+  /// category: カテゴリ名
   final String category;
 
-  /// 紐づく在庫ID
+  /// inventoryId: 紐づく在庫ID（任意）
   final String? inventoryId;
 
-  /// 追加理由
+  /// reason: 追加理由
   final BuyItemReason reason;
 
+  /// @brief BuyItem インスタンスを生成する
+  /// @param name 商品名
+  /// @param category カテゴリ名
+  /// @param inventoryId 紐づく在庫ID（任意）
+  /// @param reason 追加理由（デフォルトは manual）
   const BuyItem(
     this.name,
     this.category, [
@@ -43,10 +49,13 @@ class BuyItem {
     this.reason = BuyItemReason.manual,
   ]);
 
-  /// 永続化用のキー。カテゴリー名|商品名|在庫ID|理由 の形式で保存する
+  /// @brief 永続化用のキー文字列を取得する
+  /// @return カテゴリー名|商品名|在庫ID|理由 の形式のキー文字列
   String get key => '$category|$name|${inventoryId ?? ''}|${reason.name}';
 
-  /// 保存されたキー文字列から BuyItem を復元する
+  /// @brief 保存されたキー文字列から BuyItem を復元する
+  /// @param key 永続化されていたキー文字列
+  /// @return 復元された BuyItem インスタンス
   static BuyItem fromKey(String key) {
     final parts = key.split('|');
     BuyItemReason r = BuyItemReason.manual;

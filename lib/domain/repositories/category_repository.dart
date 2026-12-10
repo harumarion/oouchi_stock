@@ -1,19 +1,27 @@
 import 'package:oouchi_stock/domain/entities/category.dart';
 
-/// カテゴリデータを扱うリポジトリ
+/// @brief CategoryRepository: カテゴリデータを扱うリポジトリインターフェース
+///
+/// 商品カテゴリのリアルタイム監視・取得・追加・更新・削除を担当する。
 abstract class CategoryRepository {
-  /// カテゴリ一覧をリアルタイム監視する
+  /// @brief カテゴリ一覧をリアルタイム監視する
+  /// @return カテゴリ一覧を流すストリーム
   Stream<List<Category>> watchCategories();
 
-  /// カテゴリ一覧を1回取得する
+  /// @brief カテゴリ一覧を1回取得する
+  /// @return 取得したカテゴリ一覧
   Future<List<Category>> fetchCategories();
 
-  /// カテゴリを追加してIDを返す
+  /// @brief カテゴリを追加して生成されたIDを返す
+  /// @param category 追加するカテゴリ情報
+  /// @return 登録されたカテゴリのID文字列
   Future<String> addCategory(Category category);
 
-  /// 既存カテゴリを更新する
+  /// @brief 既存カテゴリを更新する
+  /// @param category 更新後のカテゴリ情報
   Future<void> updateCategory(Category category);
 
-  /// 指定IDのカテゴリを削除する
+  /// @brief 指定IDのカテゴリを削除する
+  /// @param categoryId 削除対象のカテゴリID
   Future<void> deleteCategory(int categoryId);
 }

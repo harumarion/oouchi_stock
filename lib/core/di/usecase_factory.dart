@@ -39,25 +39,39 @@ import 'package:oouchi_stock/domain/usecases/watch_price_by_category.dart';
 import 'package:oouchi_stock/domain/usecases/watch_price_by_type.dart';
 import 'package:oouchi_stock/core/di/repository_factory.dart';
 
-/// ユースケース生成を担当するファクトリクラス
+/// @brief ユースケース生成を担当するファクトリクラス
+///
+/// RepositoryFactory が保持するリポジトリを用いて各種ドメインユースケースを生成する
 class UsecaseFactory {
+  /// @brief リポジトリファクトリを受け取るプライベートコンストラクタ
+  /// @param _repositories リポジトリ生成ファクトリ
   UsecaseFactory._internal(this._repositories);
 
-  /// シングルトンインスタンス
+  /// instance: UsecaseFactory のシングルトンインスタンス
   static final UsecaseFactory instance =
       UsecaseFactory._internal(RepositoryFactory.instance);
 
+  /// _repositories: ユースケース生成時に参照するリポジトリファクトリ
   final RepositoryFactory _repositories;
 
-  /// 在庫追加ユースケースを生成
+  /// @brief 在庫追加ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddInventory ユースケース
   AddInventory createAddInventory({InventoryRepository? repository}) =>
       AddInventory(repository ?? _repositories.inventoryRepository);
 
-  /// 在庫更新ユースケースを生成
+  /// @brief 在庫更新ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return UpdateInventory ユースケース
   UpdateInventory createUpdateInventory({InventoryRepository? repository}) =>
       UpdateInventory(repository ?? _repositories.inventoryRepository);
 
-  /// 在庫削除ユースケースを生成
+  /// @brief 関連データを含めた在庫削除ユースケースを生成する
+  /// @param inventory 差し替え用の在庫リポジトリ
+  /// @param price 差し替え用の価格リポジトリ
+  /// @param buyList 差し替え用の買い物リストリポジトリ
+  /// @param prediction 差し替え用の買い物予報リポジトリ
+  /// @return DeleteInventoryWithRelations ユースケース
   DeleteInventoryWithRelations createDeleteInventoryWithRelations({
     InventoryRepository? inventory,
     PriceRepository? price,
@@ -71,96 +85,136 @@ class UsecaseFactory {
         prediction ?? _repositories.buyPredictionRepository,
       );
 
-  /// 在庫一覧監視ユースケースを生成
+  /// @brief 在庫一覧監視ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchInventories ユースケース
   WatchInventories createWatchInventories({
     InventoryRepository? repository,
   }) =>
       WatchInventories(repository ?? _repositories.inventoryRepository);
 
-  /// 在庫単体監視ユースケースを生成
+  /// @brief 在庫単体監視ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchInventory ユースケース
   WatchInventory createWatchInventory({InventoryRepository? repository}) =>
       WatchInventory(repository ?? _repositories.inventoryRepository);
 
-  /// 在庫全件取得ユースケースを生成
+  /// @brief 在庫全件取得ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return FetchAllInventory ユースケース
   FetchAllInventory createFetchAllInventory({
     InventoryRepository? repository,
   }) =>
       FetchAllInventory(repository ?? _repositories.inventoryRepository);
 
-  /// 在庫数量更新ユースケースを生成
+  /// @brief 在庫数量更新ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return UpdateQuantity ユースケース
   UpdateQuantity createUpdateQuantity({InventoryRepository? repository}) =>
       UpdateQuantity(repository ?? _repositories.inventoryRepository);
 
-  /// 棚卸しユースケースを生成
+  /// @brief 棚卸しユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return Stocktake ユースケース
   Stocktake createStocktake({InventoryRepository? repository}) =>
       Stocktake(repository ?? _repositories.inventoryRepository);
 
-  /// 残り日数計算ユースケースを生成
+  /// @brief 残り日数計算ユースケースを生成する
+  /// @param repository 差し替え用の在庫リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return CalculateDaysLeft ユースケース
   CalculateDaysLeft createCalculateDaysLeft({
     InventoryRepository? repository,
   }) =>
       CalculateDaysLeft(repository ?? _repositories.inventoryRepository);
 
-  /// 価格追加ユースケースを生成
+  /// @brief 価格追加ユースケースを生成する
+  /// @param repository 差し替え用の価格リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddPriceInfo ユースケース
   AddPriceInfo createAddPriceInfo({PriceRepository? repository}) =>
       AddPriceInfo(repository ?? _repositories.priceRepository);
 
-  /// 価格更新ユースケースを生成
+  /// @brief 価格更新ユースケースを生成する
+  /// @param repository 差し替え用の価格リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return UpdatePriceInfo ユースケース
   UpdatePriceInfo createUpdatePriceInfo({PriceRepository? repository}) =>
       UpdatePriceInfo(repository ?? _repositories.priceRepository);
 
-  /// 価格削除ユースケースを生成
+  /// @brief 価格削除ユースケースを生成する
+  /// @param repository 差し替え用の価格リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return DeletePriceInfo ユースケース
   DeletePriceInfo createDeletePriceInfo({PriceRepository? repository}) =>
       DeletePriceInfo(repository ?? _repositories.priceRepository);
 
-  /// カテゴリ別価格監視ユースケースを生成
+  /// @brief カテゴリ別価格監視ユースケースを生成する
+  /// @param repository 差し替え用の価格リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchPriceByCategory ユースケース
   WatchPriceByCategory createWatchPriceByCategory({
     PriceRepository? repository,
   }) =>
       WatchPriceByCategory(repository ?? _repositories.priceRepository);
 
-  /// 種別別価格監視ユースケースを生成
+  /// @brief 種別別価格監視ユースケースを生成する
+  /// @param repository 差し替え用の価格リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchPriceByType ユースケース
   WatchPriceByType createWatchPriceByType({PriceRepository? repository}) =>
       WatchPriceByType(repository ?? _repositories.priceRepository);
 
-  /// 買い物リスト追加ユースケースを生成
+  /// @brief 買い物リスト追加ユースケースを生成する
+  /// @param repository 差し替え用の買い物リストリポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddBuyItem ユースケース
   AddBuyItem createAddBuyItem({BuyListRepository? repository}) =>
       AddBuyItem(repository ?? _repositories.buyListRepository);
 
-  /// 買い物リスト削除ユースケースを生成
+  /// @brief 買い物リスト削除ユースケースを生成する
+  /// @param repository 差し替え用の買い物リストリポジトリ（省略時は既定のリポジトリを使用）
+  /// @return RemoveBuyItem ユースケース
   RemoveBuyItem createRemoveBuyItem({BuyListRepository? repository}) =>
       RemoveBuyItem(repository ?? _repositories.buyListRepository);
 
-  /// 買い物リスト監視ユースケースを生成
+  /// @brief 買い物リスト監視ユースケースを生成する
+  /// @param repository 差し替え用の買い物リストリポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchBuyItems ユースケース
   WatchBuyItems createWatchBuyItems({BuyListRepository? repository}) =>
       WatchBuyItems(repository ?? _repositories.buyListRepository);
 
-  /// 自動買い物追加ユースケースを生成
+  /// @brief 自動買い物追加ユースケースを生成する
+  /// @param decision 購入判定ロジック
+  /// @param addUsecase 差し替え用の買い物リスト追加ユースケース
+  /// @return AutoAddBuyItem ユースケース
   AutoAddBuyItem createAutoAddBuyItem(
     PurchaseDecision decision, {
     AddBuyItem? addUsecase,
   }) =>
       AutoAddBuyItem(addUsecase ?? createAddBuyItem(), decision);
 
-  /// 買い物予報追加ユースケースを生成
+  /// @brief 買い物予報追加ユースケースを生成する
+  /// @param repository 差し替え用の買い物予報リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddPredictionItem ユースケース
   AddPredictionItem createAddPredictionItem({
     BuyPredictionRepository? repository,
   }) =>
       AddPredictionItem(repository ?? _repositories.buyPredictionRepository);
 
-  /// 買い物予報削除ユースケースを生成
+  /// @brief 買い物予報削除ユースケースを生成する
+  /// @param repository 差し替え用の買い物予報リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return RemovePredictionItem ユースケース
   RemovePredictionItem createRemovePredictionItem({
     BuyPredictionRepository? repository,
   }) =>
       RemovePredictionItem(repository ?? _repositories.buyPredictionRepository);
 
-  /// 買い物予報監視ユースケースを生成
+  /// @brief 買い物予報監視ユースケースを生成する
+  /// @param repository 差し替え用の買い物予報リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchPredictionItems ユースケース
   WatchPredictionItems createWatchPredictionItems({
     BuyPredictionRepository? repository,
   }) =>
       WatchPredictionItems(repository ?? _repositories.buyPredictionRepository);
 
-  /// 自動予報追加ユースケースを生成
+  /// @brief 自動予報追加ユースケースを生成する
+  /// @param decision 購入判定ロジック
+  /// @param addUsecase 差し替え用の買い物予報追加ユースケース
+  /// @return AutoAddPredictionItem ユースケース
   AutoAddPredictionItem createAutoAddPredictionItem(
     PurchaseDecision decision, {
     AddPredictionItem? addUsecase,
@@ -170,7 +224,10 @@ class UsecaseFactory {
         decision,
       );
 
-  /// カテゴリ監視ユースケースを生成
+  /// @brief カテゴリ監視ユースケースを生成する
+  /// @param categoryRepository 差し替え用のカテゴリリポジトリ
+  /// @param settingsRepository 差し替え用のローカル設定リポジトリ
+  /// @return WatchCategories ユースケース
   WatchCategories createWatchCategories({
     CategoryRepository? categoryRepository,
     SettingsRepository? settingsRepository,
@@ -180,31 +237,45 @@ class UsecaseFactory {
         settingsRepository ?? _repositories.settingsRepository,
       );
 
-  /// カテゴリ追加ユースケースを生成
+  /// @brief カテゴリ追加ユースケースを生成する
+  /// @param repository 差し替え用のカテゴリリポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddCategory ユースケース
   AddCategory createAddCategory({CategoryRepository? repository}) =>
       AddCategory(repository ?? _repositories.categoryRepository);
 
-  /// カテゴリ更新ユースケースを生成
+  /// @brief カテゴリ更新ユースケースを生成する
+  /// @param repository 差し替え用のカテゴリリポジトリ（省略時は既定のリポジトリを使用）
+  /// @return UpdateCategory ユースケース
   UpdateCategory createUpdateCategory({CategoryRepository? repository}) =>
       UpdateCategory(repository ?? _repositories.categoryRepository);
 
-  /// 品種監視ユースケースを生成
+  /// @brief 品種監視ユースケースを生成する
+  /// @param repository 差し替え用の品種リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return WatchItemTypes ユースケース
   WatchItemTypes createWatchItemTypes({ItemTypeRepository? repository}) =>
       WatchItemTypes(repository ?? _repositories.itemTypeRepository);
 
-  /// アイテム種別追加ユースケースを生成
+  /// @brief アイテム種別追加ユースケースを生成する
+  /// @param repository 差し替え用の品種リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return AddItemType ユースケース
   AddItemType createAddItemType({ItemTypeRepository? repository}) =>
       AddItemType(repository ?? _repositories.itemTypeRepository);
 
-  /// アイテム種別更新ユースケースを生成
+  /// @brief アイテム種別更新ユースケースを生成する
+  /// @param repository 差し替え用の品種リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return UpdateItemType ユースケース
   UpdateItemType createUpdateItemType({ItemTypeRepository? repository}) =>
       UpdateItemType(repository ?? _repositories.itemTypeRepository);
 
-  /// 広告有効状態読み込みユースケースを生成
+  /// @brief 広告有効状態読み込みユースケースを生成する
+  /// @param repository 差し替え用の広告設定リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return LoadAdEnabled ユースケース
   LoadAdEnabled createLoadAdEnabled({AdConfigRepository? repository}) =>
       LoadAdEnabled(repository ?? _repositories.adConfigRepository);
 
-  /// 広告有効状態保存ユースケースを生成
+  /// @brief 広告有効状態保存ユースケースを生成する
+  /// @param repository 差し替え用の広告設定リポジトリ（省略時は既定のリポジトリを使用）
+  /// @return SaveAdEnabled ユースケース
   SaveAdEnabled createSaveAdEnabled({AdConfigRepository? repository}) =>
       SaveAdEnabled(repository ?? _repositories.adConfigRepository);
 }

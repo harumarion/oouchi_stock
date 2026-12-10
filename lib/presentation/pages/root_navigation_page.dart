@@ -6,29 +6,38 @@ import 'package:oouchi_stock/presentation/pages/price_list_page.dart'; // セー
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 import 'package:oouchi_stock/presentation/widgets/ad_banner.dart';
 
-/// アプリのメイン画面。下部のナビゲーションバーで各画面を切り替える
+/// @brief アプリのメイン画面（RootNavigationPage）
+///
+/// 画面名: ルートナビゲーション画面
+/// 下部のナビゲーションバーで「買い物リスト」「在庫一覧」「買い物予報」「セール情報管理」を切り替え、常時下部バナー広告を表示する
 class RootNavigationPage extends StatefulWidget {
+  /// @brief RootNavigationPage のコンストラクタ
+  /// @param key ウィジェットキー
   const RootNavigationPage({super.key});
 
+  /// @brief ルートナビゲーション画面の状態管理クラスを生成する
+  /// @return 生成された _RootNavigationPageState インスタンス
   @override
   State<RootNavigationPage> createState() => _RootNavigationPageState();
 }
 
+/// @brief RootNavigationPage の状態管理クラス
+///
+/// 選択中タブインデックス・遅延生成フラグ・各タブ画面のインスタンスおよび再表示時の更新を制御する
 class _RootNavigationPageState extends State<RootNavigationPage> {
-  int _index = 0; // 選択中のメニュー
-  // 買い物リスト画面の状態を取得するためのキー
+  /// _index: 現在選択中のボトムナビゲーションメニューインデックス
+  int _index = 0;
+
+  /// _buyListKey: 買い物リスト画面（BuyListPage）の状態へアクセスするためのキー
   final GlobalKey<BuyListPageState> _buyListKey = GlobalKey();
-  // 在庫一覧画面の状態を取得するためのキー
+
+  /// _inventoryKey: 在庫一覧画面（InventoryPage）の状態へアクセスするためのキー
   final GlobalKey<InventoryPageState> _inventoryKey = GlobalKey();
 
-  /// 一度でも表示されたタブを管理し、未表示タブの不要な初期ロードとストリーム監視を防ぐ
+  /// _activatedTabs: 一度でも表示されたタブを管理し、未表示タブの不要な初期ロードとストリーム監視を防ぐフラグ配列
   late final List<bool> _activatedTabs = [true, false, false, false];
 
-  // 各インデックスに対応する画面のリスト
-  // 0: 買い物リスト画面
-  // 1: 在庫一覧画面
-  // 2: 買い物予報画面
-  // 3: セール情報管理画面
+  /// _pages: 各ナビゲーションインデックスに対応する画面ウィジェットリスト（0: 買い物リスト, 1: 在庫一覧, 2: 買い物予報, 3: セール情報管理）
   late final List<Widget> _pages = [
     // 非 const コンストラクタのため const を付けない
     BuyListPage(key: _buyListKey),
@@ -37,6 +46,9 @@ class _RootNavigationPageState extends State<RootNavigationPage> {
     const PriceListPage(),
   ];
 
+  /// @brief ルートナビゲーション画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return IndexedStack・広告バナー・BottomNavigationBar を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     // 画面をインデックスで切り替える（未訪問のタブは空のプレースホルダーにして遅延生成）

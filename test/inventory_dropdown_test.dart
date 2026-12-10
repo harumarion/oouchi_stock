@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/widgets/inventory_dropdown.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/presentation/widgets/inventory_dropdown.dart';
+import 'test_helpers.dart';
 
 void main() {
   testWidgets('商品名と品種の順で表示される', (WidgetTester tester) async {
@@ -18,8 +19,8 @@ void main() {
       note: '',
       createdAt: DateTime.now(),
     );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
+    await tester.pumpWidget(wrapWithApp(
+      Scaffold(
         body: InventoryDropdown(
           label: '商品',
           inventories: [inv],

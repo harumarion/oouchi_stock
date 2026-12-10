@@ -2,7 +2,6 @@ import 'dart:async';
 // Flutter の基本ウィジェットとステート管理を使用
 import 'package:flutter/material.dart';
 import 'package:oouchi_stock/core/di/dependency_factory.dart';
-import 'package:oouchi_stock/core/constants/default_item_types.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
 import 'package:oouchi_stock/domain/entities/item_type.dart';
@@ -13,73 +12,94 @@ import 'package:oouchi_stock/domain/usecases/watch_item_types.dart';
 import 'package:oouchi_stock/core/utils/constants.dart';
 import 'package:oouchi_stock/presentation/viewmodels/inventory_form_viewmodel.dart';
 
-/// 在庫編集画面の状態を管理する ViewModel
-// 商品編集フォームの状態を管理する ViewModel
+/// @brief 在庫編集画面（EditInventoryPage）の状態を管理する ViewModel
+///
+/// 商品編集フォームの初期値ロード、カテゴリ・品種の監視、および在庫情報の更新処理を担当する。
 class EditInventoryViewModel extends ChangeNotifier
     implements InventoryFormViewModel {
-  /// 在庫更新ユースケース（在庫編集画面で保存ボタンを押した際に実行）
+  /// _usecase: 在庫更新ユースケース（在庫編集画面で保存ボタンを押した際に実行）
   final UpdateInventory _usecase =
       DependencyFactory.instance.createUpdateInventory();
+
+  /// _watchCategories: カテゴリ一覧を監視するユースケース
   final WatchCategories _watchCategories =
       DependencyFactory.instance.createWatchCategories();
+
+  /// _watchItemTypes: 品種一覧を監視するユースケース
   final WatchItemTypes _watchItemTypes =
       DependencyFactory.instance.createWatchItemTypes();
 
-  /// フォームキー
+  /// formKey: 在庫編集フォームのバリデーション用キー
   @override
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// 在庫ID
+  /// id: 編集対象の在庫 ID
   String id = '';
-  /// 商品名
+
+  /// itemName: 編集中の商品名
   @override
   String itemName = '';
-  /// 選択中カテゴリ
+
+  /// category: 選択中のカテゴリ
   @override
   Category? category;
-  /// 品種
+
+  /// itemType: 選択中の品種
   @override
   String itemType = '';
-  /// 数量
+
+  /// quantity: 編集対象の在庫数量
   double quantity = 0;
 
-  /// 1個あたり容量
+  /// volume: 編集中の1個あたり容量
   @override
   double volume = 0;
 
-  /// 単位
-  // 初期の単位を定数から取得
+  /// unit: 選択中の単位（初期の単位を定数から取得）
   @override
   String unit = defaultUnits.first;
 
-  /// メモ
+  /// note: 編集中のメモ
   @override
   String note = '';
 
-  /// カテゴリ一覧
+  /// categories: 選択可能なカテゴリ一覧
   @override
   List<Category> categories = [];
-  /// 読み込み済みか
+
+  /// categoriesLoaded: カテゴリ一覧の読み込みが完了したかどうか
   bool categoriesLoaded = false;
+
+  /// _catSub: カテゴリ一覧ストリームの購読オブジェクト
   StreamSubscription<List<Category>>? _catSub;
 
-  /// 品種マップ
+  /// typesMap: カテゴリ名をキー、品種名リストを値とするマップ
   @override
   Map<String, List<String>> typesMap = {};
+
+  /// _typeSub: 品種一覧ストリームの購読オブジェクト
   StreamSubscription<List<ItemType>>? _typeSub;
 
-  /// Firestore から品種リストを受信済みかどうか
+  /// typesLoaded: Firestore から品種リストを受信済みかどうか
   bool typesLoaded = false;
 
-  /// 単位の選択肢
-  // ミリリットル、グラム、キログラムも含めた選択肢
-  // 選択可能な単位一覧を定数から生成
+  /// units: 入力フォームで選択可能な単位一覧（ミリリットル、グラム、キログラムも含めた選択肢を定数から生成）
   @override
   final List<String> units = List.from(defaultUnits);
 
+  /// @brief 在庫編集画面用の ViewModel を生成する
   EditInventoryViewModel();
 
-  /// 初期データを読み込む
+  /// @brief 在庫編集画面の初期表示時に対象商品の値を設定し、カテゴリと品種の監視を開始する
+  /// @param id 編集対象の在庫 ID
+  /// @param itemName 初期商品名
+  /// @param category 初期カテゴリ
+  /// @param itemType 初期品種
+  /// @param quantity 初期数量
+  /// @param volume 初期容量
+  /// @param unit 初期単位
+  /// @param note 初期メモ
+  /// @param initialCategories 呼び出し元から引き継ぐカテゴリ一覧
   void load({
     required String id,
     required String itemName,
@@ -129,7 +149,8 @@ class EditInventoryViewModel extends ChangeNotifier
     _typeSub = _watchItemTypes().listen(
       (items) async {
         if (items.isEmpty) {
-          await insertDefaultItemTypes();
+          await DependencyFactory.instance.itemTypeRepository
+              .insertDefaultsIfEmpty();
           return;
         }
         typesMap = {};
@@ -157,7 +178,8 @@ class EditInventoryViewModel extends ChangeNotifier
     );
   }
 
-  /// カテゴリ変更処理
+  /// @brief 在庫編集画面でカテゴリ選択を変更した際に選択中カテゴリと品種を更新する
+  /// @param value 新しく選択されたカテゴリ
   void changeCategory(Category value) {
     category = value;
     final types = typesMap[value.name];
@@ -169,36 +191,42 @@ class EditInventoryViewModel extends ChangeNotifier
     notifyListeners();
   }
 
-  /// 品種変更処理
+  /// @brief 在庫編集画面で品種選択を変更した際に品種を更新する
+  /// @param value 新しく選択された品種名
   void changeItemType(String value) {
     itemType = value;
     notifyListeners();
   }
 
-  /// 容量設定処理
+  /// @brief 在庫編集画面で1個あたり容量の入力値が変更された際に容量を更新する
+  /// @param value 容量を表す入力文字列
   void setVolume(String value) {
     final v = double.tryParse(value) ?? 0;
     volume = v;
     notifyListeners();
   }
 
-  /// 単位設定処理
+  /// @brief 在庫編集画面で単位選択が変更された際に単位を更新する
+  /// @param value 選択された単位文字列
   void setUnit(String value) {
     unit = value;
     notifyListeners();
   }
 
-  /// メモ設定処理
+  /// @brief 在庫編集画面でメモ欄が変更された際にメモ文字列を保持する
+  /// @param value 入力されたメモ文字列
   void setNote(String value) {
     note = value;
   }
 
-  /// 商品名設定処理
+  /// @brief 在庫編集画面で商品名欄が変更された際に商品名を保持する
+  /// @param value 入力された商品名文字列
   void setItemName(String value) {
     itemName = value;
   }
 
-  /// 更新処理
+  /// @brief 在庫編集画面で保存ボタンを押した際に編集内容で在庫情報を更新する
+  /// @return 非同期処理の完了を表す Future
   Future<void> save() async {
     final item = Inventory(
       id: id,
@@ -215,7 +243,7 @@ class EditInventoryViewModel extends ChangeNotifier
     await _usecase(item);
   }
 
-  /// 監視解除
+  /// @brief 画面破棄時などにカテゴリ・品種のストリーム購読を解除する
   void disposeSubscriptions() {
     _catSub?.cancel();
     _typeSub?.cancel();

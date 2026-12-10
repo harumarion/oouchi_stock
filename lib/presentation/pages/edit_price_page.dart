@@ -8,19 +8,33 @@ import 'package:oouchi_stock/core/utils/unit_localization.dart';
 import 'package:oouchi_stock/presentation/pages/add_inventory_page.dart';
 import 'package:oouchi_stock/presentation/widgets/inventory_dropdown.dart';
 
-/// セール情報編集画面
+/// @brief セール情報編集画面（EditPricePage）
+///
+/// 画面名: セール情報編集画面
+/// 登録済みの価格情報（商品・期限・数量・容量・価格・店舗・URL・メモ）を編集し保存ボタン押下で更新する
 class EditPricePage extends StatefulWidget {
+  /// info: 編集対象の価格情報エンティティ
   final PriceInfo info;
+
+  /// @brief EditPricePage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param info 編集対象の価格情報
   const EditPricePage({super.key, required this.info});
 
+  /// @brief セール情報編集画面の状態管理クラスを生成する
+  /// @return 生成された _EditPricePageState インスタンス
   @override
   State<EditPricePage> createState() => _EditPricePageState();
 }
 
+/// @brief EditPricePage の状態管理クラス
+///
+/// 価格情報編集フォームの状態監視、日付選択・単価計算および保存処理を制御する
 class _EditPricePageState extends State<EditPricePage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final EditPriceViewModel _viewModel;
 
+  /// @brief 画面初期化時に編集用 ViewModel を生成しリスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -30,13 +44,16 @@ class _EditPricePageState extends State<EditPricePage> {
       });
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
-  /// 編集画面のウィジェットツリーを組み立てる
+  /// @brief セール情報編集画面のウィジェットツリーを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 編集フォームと単価・保存ボタンを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

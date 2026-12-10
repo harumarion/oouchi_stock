@@ -4,19 +4,24 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 
-/// ログイン画面。匿名ログインと Google ログインを選択できる
+/// @brief ログイン画面（LoginPage）
 ///
-/// アプリ起動直後に表示され、ユーザーがどの方法でログインするか
-/// 選択するための画面。
+/// 画面名: ログイン画面
+/// アプリ起動直後に表示され、匿名ログインと Google ログインを選択して認証する画面
 class LoginPage extends StatelessWidget {
-  /// ログイン完了後に呼び出されるコールバック
+  /// onLoggedIn: ログイン完了後に呼び出されるコールバック
   final VoidCallback onLoggedIn;
 
+  /// @brief LoginPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param onLoggedIn 認証成功時に実行されるコールバック
   const LoginPage({super.key, required this.onLoggedIn});
 
-  /// Google ログインボタンを押したときの処理
+  /// @brief Google アカウントによるログイン処理を実行する
   ///
-  /// ログイン画面で「Googleでログイン」を選択すると実行される
+  /// ログイン画面で「Googleでログイン」ボタンを押したときに実行され、オフライン確認後に Google 認証・リンクを行う
+  /// @param context ビルドコンテキスト
+  /// @return 認証処理完了を表す Future
   Future<void> _signInWithGoogle(BuildContext context) async {
     try {
       // オフライン時は認証処理を行わず警告を表示
@@ -51,13 +56,13 @@ class LoginPage extends StatelessWidget {
     }
   }
 
-  /// 「匿名で続行」ボタンを押したときの処理
+  /// @brief 匿名アカウントによるログイン処理を実行する
   ///
-  /// Firebase の設定が不完全な場合は [FirebaseAuthException] が
-  /// 投げられるため、ここで捕捉してエラーメッセージを表示する。
-  /// 例えば匿名認証を有効にしていないと `CONFIGURATION_NOT_FOUND`
-  /// エラーが発生するので、Firebase コンソールで Anonymous
-  /// Sign-in を有効にする必要がある。
+  /// ログイン画面で「匿名で続行」ボタンを押したときに実行される。
+  /// Firebase の設定が不完全な場合は [FirebaseAuthException] が投げられるため、
+  /// ここで捕捉してエラーメッセージを表示する（例: 匿名認証未有効時の CONFIGURATION_NOT_FOUND）。
+  /// @param context ビルドコンテキスト
+  /// @return 認証処理完了を表す Future
   Future<void> _signInAnonymously(BuildContext context) async {
     try {
       // オフラインの場合はまず接続を促す
@@ -80,10 +85,12 @@ class LoginPage extends StatelessWidget {
     }
   }
 
-  @override
-  /// ログイン画面の UI を構築する
+  /// @brief ログイン画面の UI を構築する
   ///
-  /// 匿名ログイン・Google ログインの2つのボタンを中央に配置
+  /// 匿名ログイン・Google ログインの2つのボタンを画面中央に配置する
+  /// @param context ビルドコンテキスト
+  /// @return ログインボタン群またはローディングを含む Scaffold ウィジェット
+  @override
   Widget build(BuildContext context) {
     // ローカライズデータが読み込まれる前はローディングを表示
     final loc = AppLocalizations.of(context);

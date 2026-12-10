@@ -10,21 +10,36 @@ import 'package:oouchi_stock/presentation/widgets/category_segmented_button.dart
 import 'package:oouchi_stock/main.dart';
 import 'package:oouchi_stock/presentation/viewmodels/home_page_viewmodel.dart';
 
-/// 買い物予報画面。自動判定された商品をカテゴリ別に表示する。
+/// @brief 買い物予報画面（HomePage）
+///
+/// 画面名: 買い物予報画面（ホーム画面）
+/// 設定された予報条件に基づき購入を推奨する商品をカテゴリ別・検索キーワードで絞り込み表示する
 class HomePage extends StatefulWidget {
+  /// categories: 外部から渡される初期カテゴリ一覧（任意）
   final List<Category>? categories;
+
+  /// @brief HomePage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param categories 初期カテゴリ一覧（任意）
   const HomePage({super.key, this.categories});
 
+  /// @brief 買い物予報画面の状態管理クラスを生成する
+  /// @return 生成された _HomePageState インスタンス
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
-/// HomePage の状態を管理するクラス
+/// @brief HomePage の状態管理クラス
+///
+/// 予報条件・カテゴリ読み込み、カテゴリ切り替えや検索フィルタリングを制御する
 class _HomePageState extends State<HomePage> {
+  /// _viewModel: 買い物予報画面の状態とストリームを管理する ViewModel
   late final HomePageViewModel _viewModel;
-  // カテゴリ切り替え用インデックス
+
+  /// _index: カテゴリ切り替え用 SegmentedButton の選択インデックス
   int _index = 0;
 
+  /// @brief 画面初期化時に予報条件とカテゴリを読み込む
   @override
   void initState() {
     super.initState();
@@ -34,12 +49,16 @@ class _HomePageState extends State<HomePage> {
     _viewModel.loadCategories(widget.categories);
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
+  /// @brief 買い物予報画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return カテゴリタブ・検索バー・予報カード一覧を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     if (!_viewModel.categoriesLoaded) {

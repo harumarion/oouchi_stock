@@ -5,22 +5,30 @@ import 'package:oouchi_stock/domain/entities/sale_item.dart';
 import 'package:oouchi_stock/core/utils/localization_extensions.dart';
 import 'package:oouchi_stock/presentation/widgets/item_card.dart';
 
-/// セール情報画面で使用するカードウィジェット
+/// @brief セール情報画面で使用するカードウィジェット
 ///
-/// 画面名: SaleListPage
-/// セール商品を買い物リストへ追加するボタンの処理を持つ
+/// 画面名: セール情報画面（SaleListPage）
+/// セール価格・通常価格・期間・在庫状況を表示し、買い物リストへ追加ボタンのタップイベントを提供する
 class SaleItemCard extends StatelessWidget {
-  /// 表示するセール情報
+  /// item: 表示するセール情報エンティティ
   final SaleItem item;
-  /// 買い物リストへ追加する処理
+
+  /// onAdd: 買い物リストへ追加する処理のコールバック
   final Future<void> Function(BuyItem item) onAdd;
 
+  /// @brief SaleItemCard のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param item 表示するセール情報
+  /// @param onAdd 買い物リスト追加ボタン押下時に実行されるコールバック
   const SaleItemCard({
     super.key,
     required this.item,
     required this.onAdd,
   });
 
+  /// @brief セール商品カードウィジェットを構築する
+  /// @param context ビルドコンテキスト
+  /// @return セール情報と買い物リスト追加ボタンを含む ItemCard ウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

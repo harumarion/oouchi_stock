@@ -10,29 +10,38 @@ import 'package:oouchi_stock/core/utils/buy_item_reason_label.dart';
 import 'package:oouchi_stock/presentation/widgets/item_card.dart';
 import 'package:oouchi_stock/presentation/widgets/number_text_form_field.dart';
 
-/// BuyListPage で使用される、買い物リストを表示するカードウィジェット
+/// @brief BuyListPage で使用される、買い物リストを表示するカードウィジェット
 ///
-/// 画面名: BuyListPage
-/// スワイプで削除、タップで在庫詳細画面へ遷移するイベントを管理
+/// 画面名: BuyListPage（買い物リスト画面）
+/// スワイプで削除・購入数入力、長押しで購入数入力、タップで在庫詳細画面へ遷移するイベントを管理する
 class BuyListCard extends StatefulWidget {
-  /// 表示する買い物データ
+  /// item: 表示する買い物データ
   final BuyItem item;
-  /// カテゴリ一覧。詳細画面遷移に利用する
+
+  /// categories: カテゴリ一覧。詳細画面遷移に利用する
   final List<Category> categories;
 
-  /// 在庫監視関数
+  /// watchInventory: 在庫監視関数（リアルタイムで在庫情報を取得）
   final Stream<Inventory?> Function(String id) watchInventory;
 
-  /// 残り日数計算関数
+  /// calcDaysLeft: 残り日数計算関数
   final Future<int> Function(Inventory inv) calcDaysLeft;
 
-  /// 在庫数を更新する関数
+  /// updateQuantity: 在庫数を更新する関数
   final Future<void> Function(String id, double amount, String type)
       updateQuantity;
 
-  /// 削除処理を実行するユースケース
+  /// onRemove: 削除処理を実行するコールバック
   final void Function(BuyItem item) onRemove;
 
+  /// @brief BuyListCard のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param item 表示する買い物アイテム
+  /// @param categories カテゴリ一覧
+  /// @param watchInventory 在庫情報をリアルタイムで取得する関数
+  /// @param calcDaysLeft 在庫から残り日数を計算する関数
+  /// @param updateQuantity 在庫数量を更新する関数
+  /// @param onRemove 買い物リストから削除するコールバック
   const BuyListCard({
     super.key,
     required this.item,
@@ -46,15 +55,22 @@ class BuyListCard extends StatefulWidget {
     required this.onRemove,
   });
 
+  /// @brief 買い物リストカードの状態管理クラスを生成する
+  /// @return 生成された _BuyListCardState インスタンス
   @override
   State<BuyListCard> createState() => _BuyListCardState();
 }
 
+/// @brief BuyListCard の状態管理クラス
+///
+/// 買い物リスト画面におけるスワイプ削除・長押し購入入力・詳細画面遷移イベントを制御する
 class _BuyListCardState extends State<BuyListCard> {
-  /// 削除済みフラグ
+  /// _removed: 削除済みフラグ（スワイプ削除後にカードを非表示にするため使用）
   bool _removed = false;
 
-  /// 削除時の数量入力ダイアログを表示
+  /// @brief 購入数入力ダイアログを表示する（買い物リスト画面でのスワイプ削除・長押し時）
+  /// @param context ビルドコンテキスト
+  /// @return 入力された購入数量（キャンセル時は null）
   Future<double?> _inputAmountDialog(BuildContext context) async {
     String value = '1';
     return showDialog<double>(
@@ -108,7 +124,9 @@ class _BuyListCardState extends State<BuyListCard> {
     );
   }
 
-  /// 長押しで購入数入力ダイアログを表示し在庫を更新
+  /// @brief カード長押し時に購入数入力ダイアログを表示し、在庫数量を更新する
+  /// @param context ビルドコンテキスト
+  /// @return 処理完了を表す Future
   Future<void> _onLongPress(BuildContext context) async {
     if (widget.item.inventoryId == null) return;
     final v = await _inputAmountDialog(context);
@@ -121,7 +139,9 @@ class _BuyListCardState extends State<BuyListCard> {
     }
   }
 
-  /// カードを右スワイプしたときに呼ばれる削除確認処理
+  /// @brief カードを右スワイプしたときに呼ばれる削除確認および購入数更新処理
+  /// @param context ビルドコンテキスト
+  /// @return 削除を確定する場合は true、キャンセルまたは失敗時は false
   Future<bool> _confirmDismiss(BuildContext context) async {
     final loc = AppLocalizations.of(context)!;
     if (widget.item.inventoryId != null) {
@@ -157,7 +177,8 @@ class _BuyListCardState extends State<BuyListCard> {
         false;
   }
 
-  /// 在庫詳細画面へ遷移する処理
+  /// @brief カードタップ時に在庫詳細画面へ遷移する
+  /// @param context ビルドコンテキスト
   void _openDetail(BuildContext context) {
     if (widget.item.inventoryId == null) return;
     Navigator.push(
@@ -171,7 +192,10 @@ class _BuyListCardState extends State<BuyListCard> {
     );
   }
 
-  /// 手入力アイテム用タイル
+  /// @brief 手入力アイテム用のリストタイルを構築する
+  /// @param context ビルドコンテキスト
+  /// @param loc ローカライズリソース
+  /// @return 手入力アイテム表示用の ListTile ウィジェット
   Widget _buildManualTile(BuildContext context, AppLocalizations loc) {
     return ListTile(
       title: Text(
@@ -185,6 +209,13 @@ class _BuyListCardState extends State<BuyListCard> {
       onLongPress: () => _onLongPress(context),
     );
   }
+
+  /// @brief 在庫に紐づく買い物アイテム用のリストタイルを構築する
+  /// @param context ビルドコンテキスト
+  /// @param inv 対象の在庫エンティティ
+  /// @param days 予測残り日数
+  /// @param loc ローカライズリソース
+  /// @return 在庫情報付きリストタイルウィジェット
   Widget _buildInventoryTile(
       BuildContext context, Inventory inv, int days, AppLocalizations loc) {
     final subtitle =
@@ -213,6 +244,9 @@ class _BuyListCardState extends State<BuyListCard> {
     );
   }
 
+  /// @brief 買い物リストカードウィジェットを構築する
+  /// @param context ビルドコンテキスト
+  /// @return スワイプ削除対応のカードウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

@@ -9,25 +9,37 @@ import 'package:oouchi_stock/core/utils/buy_item_reason_label.dart';
 import 'package:oouchi_stock/presentation/widgets/item_card.dart';
 import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 
-/// 買い物予報画面で使用するカードウィジェット
-/// 右スワイプで予報リストから削除できる
+/// @brief 買い物予報画面で使用するカードウィジェット
 ///
-/// 画面名: PredictionPage
-/// スワイプで削除、ボタンで買い物リストへ追加する処理を持つ
+/// 画面名: 買い物予報画面（PredictionPage / BuyListPage 内予報タブ等）
+/// 右スワイプで予報リストから削除、タップで在庫詳細画面へ遷移、メニューボタンで買い物リストへ追加する処理を持つ
 class PredictionCard extends StatefulWidget {
-  /// 表示するアイテム
+  /// item: 表示する買い物予報アイテム
   final BuyItem item;
-  /// カテゴリ一覧。詳細画面遷移に利用する
+
+  /// categories: カテゴリ一覧。詳細画面遷移に利用する
   final List<Category> categories;
-  /// 在庫監視ストリーム取得
+
+  /// watchInventory: 在庫監視ストリーム取得関数
   final Stream<Inventory?> Function(String id) watchInventory;
-  /// 買い物リストへ追加する処理
+
+  /// addToBuyList: 買い物リストへ追加する処理
   final Future<void> Function(BuyItem item) addToBuyList;
-  /// 予報リストから削除する処理
+
+  /// removePrediction: 予報リストから削除する処理
   final Future<void> Function(BuyItem item) removePrediction;
-  /// 残り日数計算処理
+
+  /// calcDaysLeft: 残り日数計算処理
   final Future<int> Function(Inventory inv) calcDaysLeft;
 
+  /// @brief PredictionCard のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param item 表示する予報アイテム
+  /// @param categories カテゴリ一覧
+  /// @param watchInventory 在庫情報監視ストリーム関数
+  /// @param addToBuyList 買い物リスト追加関数
+  /// @param removePrediction 予報リスト削除関数
+  /// @param calcDaysLeft 残り日数計算関数
   const PredictionCard({
     super.key,
     required this.item,
@@ -38,15 +50,21 @@ class PredictionCard extends StatefulWidget {
     required this.calcDaysLeft,
   });
 
+  /// @brief 買い物予報カードの状態管理クラスを生成する
+  /// @return 生成された _PredictionCardState インスタンス
   @override
   State<PredictionCard> createState() => _PredictionCardState();
 }
 
+/// @brief PredictionCard の状態管理クラス
+///
+/// 予報カードの削除状態・詳細遷移・メニューボトムシート操作を制御する
 class _PredictionCardState extends State<PredictionCard> {
-  /// 削除後に非表示にするためのフラグ
+  /// _removed: 削除後に非表示にするためのフラグ
   bool _removed = false;
 
-  /// 在庫詳細画面を開く
+  /// @brief カードタップ時に在庫詳細画面を開く
+  /// @param context ビルドコンテキスト
   void _openDetail(BuildContext context) {
     Navigator.push(
       context,
@@ -59,9 +77,11 @@ class _PredictionCardState extends State<PredictionCard> {
     );
   }
 
-  /// メニューボタン押下時に表示するボトムシート
+  /// @brief メニューボタン押下時に操作一覧のボトムシートを表示する
   ///
-  /// 買い物予報画面では「買い物リストへ追加」のみ表示する
+  /// 買い物予報画面では「買い物リストへ追加」のみ表示し、タップ時に買い物リストへ追加して予報から削除する
+  /// @param context ビルドコンテキスト
+  /// @param inv 対象の在庫エンティティ
   void _showActions(BuildContext context, Inventory inv) {
     final loc = AppLocalizations.of(context)!;
     showModalBottomSheet(
@@ -92,6 +112,9 @@ class _PredictionCardState extends State<PredictionCard> {
     );
   }
 
+  /// @brief 買い物予報カードウィジェットを構築する
+  /// @param context ビルドコンテキスト
+  /// @return スワイプ削除および詳細遷移に対応したカードウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

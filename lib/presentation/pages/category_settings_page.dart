@@ -10,32 +10,56 @@ import 'package:oouchi_stock/domain/usecases/update_category.dart';
 import 'package:oouchi_stock/domain/usecases/watch_categories.dart';
 import 'package:oouchi_stock/presentation/pages/edit_category_page.dart';
 
-/// カテゴリを一覧表示し追加・削除・編集を行う画面。
+/// @brief カテゴリ設定画面（CategorySettingsPage）
+///
+/// 画面名: カテゴリ設定画面
+/// 登録済みカテゴリを一覧表示し、ドラッグ並べ替え・色変更・名前編集遷移・スワイプ削除・FABからの追加を行う
 class CategorySettingsPage extends StatefulWidget {
+  /// initial: 初期表示するカテゴリ一覧
   final List<Category> initial;
+
+  /// onChanged: カテゴリ一覧や並び順が変更されたときのコールバック
   final ValueChanged<List<Category>> onChanged;
+
+  /// @brief CategorySettingsPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param initial 初期カテゴリリスト
+  /// @param onChanged カテゴリ変更通知コールバック
   const CategorySettingsPage({
     super.key,
     required this.initial,
     required this.onChanged,
   });
 
+  /// @brief カテゴリ設定画面の状態管理クラスを生成する
+  /// @return 生成された _CategorySettingsPageState インスタンス
   @override
   State<CategorySettingsPage> createState() => _CategorySettingsPageState();
 }
 
+/// @brief CategorySettingsPage の状態管理クラス
+///
+/// カテゴリ監視ストリーム購読、削除・色変更・追加ダイアログ・並べ替え保存処理を制御する
 class _CategorySettingsPageState extends State<CategorySettingsPage> {
+  /// _sub: カテゴリ一覧ストリームの購読オブジェクト
   late final StreamSubscription<List<Category>> _sub;
+
+  /// _list: 画面に表示・並べ替えするカテゴリリスト
   List<Category> _list = [];
 
-  /// カテゴリ追加ユースケース（カテゴリ設定画面で追加ボタンを押したときに利用）
+  /// _addUsecase: カテゴリ追加ユースケース（カテゴリ設定画面で追加ボタンを押したときに利用）
   final AddCategory _addUsecase =
       DependencyFactory.instance.createAddCategory();
+
+  /// _updateUsecase: カテゴリ更新ユースケース（色変更時などに利用）
   final UpdateCategory _updateUsecase =
       DependencyFactory.instance.createUpdateCategory();
+
+  /// _watchCategories: カテゴリ一覧をリアルタイム監視するユースケース
   final WatchCategories _watchCategories =
       DependencyFactory.instance.createWatchCategories();
 
+  /// @brief 画面初期化時にカテゴリ監視ストリームを開始する
   @override
   void initState() {
     super.initState();
@@ -51,13 +75,16 @@ class _CategorySettingsPageState extends State<CategorySettingsPage> {
     });
   }
 
+  /// @brief 画面破棄時にストリーム購読をキャンセルする
   @override
   void dispose() {
     _sub.cancel();
     super.dispose();
   }
 
-  /// 削除ボタンの処理
+  /// @brief スワイプ確定時に指定カテゴリを削除し結果をスナックバーで通知する
+  /// @param category 削除対象のカテゴリ
+  /// @return 処理完了を表す Future
   Future<void> _deleteCategory(Category category) async {
     try {
       await DependencyFactory.instance.categoryRepository
@@ -74,7 +101,9 @@ class _CategorySettingsPageState extends State<CategorySettingsPage> {
     }
   }
 
-  /// カラーピッカーで色を変更
+  /// @brief 色アイコンタップ時にカラーピッカーダイアログを開きカテゴリ色を更新する
+  /// @param category 色を変更する対象カテゴリ
+  /// @return 処理完了を表す Future
   Future<void> _changeColor(Category category) async {
     final loc = AppLocalizations.of(context)!;
     final baseColor = category.color == null
@@ -102,7 +131,8 @@ class _CategorySettingsPageState extends State<CategorySettingsPage> {
     }
   }
 
-  /// ダイアログからカテゴリを即時追加
+  /// @brief 追加ボタン押下時にカテゴリ名入力ダイアログを表示し新規カテゴリを追加する
+  /// @return 処理完了を表す Future
   Future<void> _addCategoryDialog() async {
     final controller = TextEditingController();
     final loc = AppLocalizations.of(context)!;
@@ -139,6 +169,9 @@ class _CategorySettingsPageState extends State<CategorySettingsPage> {
     await _addUsecase(category);
   }
 
+  /// @brief カテゴリ設定画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 並べ替え・削除可能なリストと追加FABを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(

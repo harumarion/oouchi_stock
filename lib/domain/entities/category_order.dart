@@ -1,6 +1,11 @@
 import 'package:oouchi_stock/domain/entities/category.dart';
 
-/// 保存されたID順序に従ってカテゴリリストを並び替える純粋関数
+/// @brief 保存されたID順序に従ってカテゴリリストを並び替える純粋関数
+///
+/// 設定されたID順にカテゴリを並べ、順序リストに含まれない新規カテゴリ等は末尾に追加する。
+/// @param list 並び替え対象のカテゴリ一覧
+/// @param order 保存されたカテゴリIDの並び順リスト
+/// @return 並び替え後の新しいカテゴリリスト
 List<Category> sortCategoriesByOrder(List<Category> list, List<int> order) {
   if (list.isEmpty || order.isEmpty) return List<Category>.from(list);
   final map = {for (final c in list) c.id: c};

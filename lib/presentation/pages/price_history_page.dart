@@ -7,21 +7,37 @@ import 'package:oouchi_stock/domain/usecases/delete_price_info.dart';
 // 数量や容量の単位をユーザーの言語設定に合わせて表示する
 import 'package:oouchi_stock/core/utils/unit_localization.dart';
 
-/// セール情報履歴画面
+/// @brief セール情報履歴画面（PriceHistoryPage）
+///
+/// 画面名: セール情報履歴画面
+/// 指定されたカテゴリ・品種の価格登録履歴を一覧表示し、右スワイプで確認ダイアログ後に削除する
 class PriceHistoryPage extends StatefulWidget {
-  /// 表示するカテゴリ名
+  /// category: 表示するカテゴリ名
   final String category;
-  /// 表示する品種名
+
+  /// itemType: 表示する品種名
   final String itemType;
-  /// 任意の商品名。指定がない場合は品種名をタイトルに使用
+
+  /// itemName: 任意の商品名。指定がない場合は品種名をタイトルに使用
   final String? itemName;
-  /// Firestore 監視ユースケース（テスト用）
+
+  /// watch: Firestore 監視ユースケース（テスト用、任意）
   final WatchPriceByType? watch;
-  /// 削除ユースケース（テスト用）
+
+  /// deleter: 削除ユースケース（テスト用、任意）
   final DeletePriceInfo? deleter;
-  /// 外部から注入する ViewModel（テスト用）
+
+  /// viewModel: 外部から注入する ViewModel（テスト用、任意）
   final PriceHistoryViewModel? viewModel;
 
+  /// @brief PriceHistoryPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param category カテゴリ名
+  /// @param itemType 品種名
+  /// @param itemName 商品名（任意）
+  /// @param watch 監視ユースケース（テスト用）
+  /// @param deleter 削除ユースケース（テスト用）
+  /// @param viewModel 外部注入用 ViewModel（テスト用）
   const PriceHistoryPage({
     super.key,
     required this.category,
@@ -32,16 +48,23 @@ class PriceHistoryPage extends StatefulWidget {
     this.viewModel,
   });
 
+  /// @brief セール情報履歴画面の状態管理クラスを生成する
+  /// @return 生成された _PriceHistoryPageState インスタンス
   @override
   State<PriceHistoryPage> createState() => _PriceHistoryPageState();
 }
 
+/// @brief PriceHistoryPage の状態管理クラス
+///
+/// 価格履歴ストリームの監視およびスワイプ削除中アイテムの除外制御を行う
 class _PriceHistoryPageState extends State<PriceHistoryPage> {
-  /// 画面の状態を管理する ViewModel
+  /// _viewModel: 画面の状態を管理する ViewModel
   late final PriceHistoryViewModel _viewModel;
-  /// 既に削除されたIDを保持
+
+  /// _removedIds: 既に削除された価格情報IDを保持する集合
   final Set<String> _removedIds = {};
 
+  /// @brief 画面初期化時に ViewModel を設定する
   @override
   void initState() {
     super.initState();
@@ -55,6 +78,9 @@ class _PriceHistoryPageState extends State<PriceHistoryPage> {
         );
   }
 
+  /// @brief セール情報履歴画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return スワイプ削除対応の価格履歴カード一覧を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     // 詳細表示用フォントスタイル
@@ -156,10 +182,16 @@ class _PriceHistoryPageState extends State<PriceHistoryPage> {
     );
   }
 
-  /// 日付を YYYY/M/D 形式に整形
+  /// @brief 日付を YYYY/M/D 形式に整形する
+  /// @param d 整形対象の日時
+  /// @return 整形後の日付文字列
   String _formatDate(DateTime d) => '${d.year}/${d.month}/${d.day}';
 
-  /// ラベルと値を左右に並べて表示する共通行ウィジェット
+  /// @brief ラベルと値を左右に並べて表示する共通行ウィジェットを構築する
+  /// @param label 左側に表示する項目ラベル
+  /// @param value 右側に表示する項目の値
+  /// @param style 値の表示に適用するテキストスタイル（任意）
+  /// @return 行レイアウトの Padding ウィジェット
   Widget _buildRow(String label, String value, [TextStyle? style]) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

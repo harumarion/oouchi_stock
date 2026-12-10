@@ -11,12 +11,22 @@ import 'package:oouchi_stock/core/di/dependency_factory.dart';
 import "package:oouchi_stock/domain/entities/history_entry.dart";
 import "package:oouchi_stock/domain/entities/inventory.dart";
 import "package:oouchi_stock/domain/repositories/inventory_repository.dart";
-/// 商品詳細画面。大きな商品画像と詳細情報、履歴を折りたたみ表示する
+/// @brief 商品詳細画面（InventoryDetailPage）
+///
+/// 画面名: 商品詳細画面
+/// 商品画像プレースホルダー、在庫詳細情報、購入予測日、変更履歴の折りたたみ表示および編集・削除メニューを提供する
 class InventoryDetailPage extends StatelessWidget {
-  // 在庫詳細を取得する ViewModel
+  /// viewModel: 在庫詳細と履歴ストリームを取得する ViewModel
   final InventoryDetailViewModel viewModel;
-  // カテゴリ一覧。プレースホルダー色の取得に利用
+
+  /// categories: カテゴリ一覧（プレースホルダー色や編集画面遷移時に利用）
   final List<Category> categories;
+
+  /// @brief InventoryDetailPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param inventoryId 表示対象の在庫ID
+  /// @param categories カテゴリ一覧
+  /// @param repository 在庫リポジトリ（テスト差し替え用、任意）
   InventoryDetailPage({
     super.key,
     required String inventoryId, // 表示対象の在庫ID
@@ -24,6 +34,9 @@ class InventoryDetailPage extends StatelessWidget {
     InventoryRepository? repository,
   }) : viewModel = InventoryDetailViewModel(inventoryId: inventoryId, repository: repository);
 
+  /// @brief 商品詳細画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 在庫詳細・操作メニュー・履歴一覧を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Inventory?>(
@@ -33,7 +46,7 @@ class InventoryDetailPage extends StatelessWidget {
           final err = invSnapshot.error?.toString() ?? 'unknown';
           return Scaffold(body: Center(child: Text(AppLocalizations.of(context)!.loadError(err))));
         }
-        if (!invSnapshot.hasData) {
+        if (invSnapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         final inv = invSnapshot.data;
@@ -198,14 +211,18 @@ class InventoryDetailPage extends StatelessWidget {
   }
 
 
+  /// @brief 日時を表示用の文字列（yyyy/MM/dd HH:mm）へフォーマットする
+  /// @param date フォーマット対象の日時
+  /// @return フォーマット済み日時文字列
   String _formatDate(DateTime date) {
     return DateFormat('yyyy/MM/dd HH:mm').format(date);
   }
 
-  /// 履歴エントリ1件を表示するウィジェット
-  /// [context] 表示に利用する BuildContext
-  /// [e] 履歴データ
-  /// [unit] 容量の単位
+  /// @brief 履歴エントリ1件を表示するウィジェットを構築する
+  /// @param context 表示に利用する BuildContext
+  /// @param e 履歴データ
+  /// @param unit 容量の単位
+  /// @return 日時・種別・増減数量を表示する Column ウィジェット
   Widget _buildHistoryTile(
       BuildContext context, HistoryEntry e, String unit) {
     final diffSign = e.diff >= 0 ? '+' : '-';
@@ -234,6 +251,9 @@ class InventoryDetailPage extends StatelessWidget {
     );
   }
 
+  /// @brief 履歴種別コードを日本語表示ラベルへ変換する
+  /// @param type 履歴種別コード（'stocktake', 'add', 'bought', 'used' など）
+  /// @return 表示用の種別ラベル文字列
   String _typeLabel(String type) {
     switch (type) {
       case 'stocktake':

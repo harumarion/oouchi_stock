@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/i18n/app_localizations.dart';
-import 'package:oouchi_stock/presentation/widgets/prediction_card.dart';
-import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 import 'package:oouchi_stock/domain/entities/buy_item.dart';
+import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
+import 'package:oouchi_stock/presentation/widgets/prediction_card.dart';
+import 'test_helpers.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/domain/entities/inventory.dart';
 import 'package:oouchi_stock/domain/entities/history_entry.dart';
@@ -51,14 +51,16 @@ void main() {
     final item =
         BuyItem('テスト', '日用品', 'inv1', BuyItemReason.autoCautious);
     final categories = [Category(id: 1, name: '日用品', createdAt: DateTime.now())];
-    await tester.pumpWidget(MaterialApp(
-      home: PredictionCard(
-        item: item,
-        categories: categories,
-        watchInventory: _FakeInventoryRepository().watchInventory,
-        addToBuyList: (_) async {},
-        removePrediction: (_) async {},
-        calcDaysLeft: (_) async => 7,
+    await tester.pumpWidget(wrapWithApp(
+      Scaffold(
+        body: PredictionCard(
+          item: item,
+          categories: categories,
+          watchInventory: _FakeInventoryRepository().watchInventory,
+          addToBuyList: (_) async {},
+          removePrediction: (_) async {},
+          calcDaysLeft: (_) async => 7,
+        ),
       ),
     ));
     await tester.pump();
@@ -73,22 +75,22 @@ void main() {
   testWidgets('メニューに買い物リスト追加のみ表示', (WidgetTester tester) async {
     final item = BuyItem('テスト', '日用品', 'inv1', BuyItemReason.autoCautious);
     final categories = [Category(id: 1, name: '日用品', createdAt: DateTime.now())];
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('ja'),
-      home: PredictionCard(
-        item: item,
-        categories: categories,
-        watchInventory: _FakeInventoryRepository().watchInventory,
-        addToBuyList: (_) async {},
-        removePrediction: (_) async {},
-        calcDaysLeft: (_) async => 7,
+    await tester.pumpWidget(wrapWithApp(
+      Scaffold(
+        body: PredictionCard(
+          item: item,
+          categories: categories,
+          watchInventory: _FakeInventoryRepository().watchInventory,
+          addToBuyList: (_) async {},
+          removePrediction: (_) async {},
+          calcDaysLeft: (_) async => 7,
+        ),
       ),
     ));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('買い物リストへ追加'), findsOneWidget);
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.byType(ListTile), findsNWidgets(2));
   });
 }

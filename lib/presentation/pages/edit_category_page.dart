@@ -4,19 +4,33 @@ import 'package:oouchi_stock/presentation/viewmodels/edit_category_viewmodel.dar
 
 import 'package:oouchi_stock/domain/entities/category.dart';
 
-/// カテゴリ名を編集する画面。
+/// @brief カテゴリ編集画面（EditCategoryPage）
+///
+/// 画面名: カテゴリ編集画面
+/// 選択されたカテゴリの名前を変更して保存する
 class EditCategoryPage extends StatefulWidget {
+  /// category: 編集対象のカテゴリエンティティ
   final Category category;
+
+  /// @brief EditCategoryPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param category 編集対象のカテゴリ
   const EditCategoryPage({super.key, required this.category});
 
+  /// @brief カテゴリ編集画面の状態管理クラスを生成する
+  /// @return 生成された _EditCategoryPageState インスタンス
   @override
   State<EditCategoryPage> createState() => _EditCategoryPageState();
 }
 
+/// @brief EditCategoryPage の状態管理クラス
+///
+/// カテゴリ名の入力変更および保存ボタン押下時の更新処理を制御する
 class _EditCategoryPageState extends State<EditCategoryPage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final EditCategoryViewModel _viewModel;
 
+  /// @brief 画面初期化時に編集用 ViewModel を生成しリスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -26,6 +40,9 @@ class _EditCategoryPageState extends State<EditCategoryPage> {
     });
   }
 
+  /// @brief カテゴリ編集画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return カテゴリ名入力フォームと保存ボタンを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(

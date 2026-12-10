@@ -1,14 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/presentation/viewmodels/settings_viewmodel.dart';
-import 'firebase_test_utils.dart';
+import 'test_helpers.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   test('バックアップがない場合 restore() は null を返す', () async {
-    await setupFirebaseCoreMocks();
-    SharedPreferences.setMockInitialValues({});
+    setupCleanArchitectureTest();
     final vm = SettingsViewModel();
     final result = await vm.restore();
     expect(result, isNull);
+    vm.dispose();
   });
 }

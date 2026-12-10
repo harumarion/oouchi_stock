@@ -6,20 +6,37 @@ import "package:oouchi_stock/domain/entities/inventory.dart";
 import 'package:oouchi_stock/presentation/widgets/number_text_form_field.dart';
 import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 
-// 在庫カードウィジェット
-// ホーム画面で1つの商品を表示し、数量操作などのボタンを提供する
+/// @brief 在庫カードウィジェット
+///
+/// 画面名: ホーム画面（HomePage）、在庫一覧画面（InventoryPage）
+/// 1つの在庫商品を表示し、カードタップで詳細画面へ遷移、メニューボタンから使用・購入・棚卸・買い物リスト追加イベントを提供する
 class InventoryCard extends StatelessWidget {
+  /// inventory: 表示対象の在庫データ
   final Inventory inventory;
-  /// 数量更新コールバック
+
+  /// updateQuantity: 数量更新コールバック
   final Future<void> Function(String id, double amount, String type) updateQuantity;
-  /// 棚卸しコールバック
+
+  /// stocktake: 棚卸しコールバック
   final Future<void> Function(String id, double before, double after, double diff) stocktake;
+
+  /// onTap: カードタップ時（詳細画面遷移など）に呼ばれるコールバック
   final VoidCallback? onTap; // 長押し時の詳細画面遷移などに使用
-  // 購入ボタンのみ表示するかどうか
+
+  /// buyOnly: 購入ボタンのみ表示するかどうか（未使用項目制御フラグ）
   final bool buyOnly;
-  // 買い物リストへ追加するときのコールバック
+
+  /// onAddToList: 買い物リストへ追加するときのコールバック
   final VoidCallback? onAddToList;
 
+  /// @brief InventoryCard のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param inventory 表示する在庫エンティティ
+  /// @param updateQuantity 在庫数量更新関数
+  /// @param stocktake 棚卸し実行関数
+  /// @param onTap カードタップ時の処理
+  /// @param buyOnly 購入操作のみ表示する場合 true
+  /// @param onAddToList 買い物リスト追加時の処理
   InventoryCard({
     super.key,
     required this.inventory,
@@ -30,7 +47,8 @@ class InventoryCard extends StatelessWidget {
     this.onAddToList,
   });
 
-  /// 在庫データから購入予測日を計算する
+  /// @brief 在庫データから購入予測日を計算する
+  /// @return 予測される在庫切れ日時
   DateTime _predictFromInventory() {
     if (inventory.monthlyConsumption <= 0) {
       return DateTime.now();
@@ -40,13 +58,19 @@ class InventoryCard extends StatelessWidget {
     return DateTime.now().add(Duration(days: days));
   }
 
-  /// 予測日までの残り日数を計算する
+  /// @brief 予測日までの残り日数を計算する
+  /// @param predicted 購入予測日時
+  /// @return 0以上の残り日数
   int _daysLeft(DateTime predicted) {
     final diff = predicted.difference(DateTime.now()).inDays;
     return diff >= 0 ? diff : 0;
   }
 
-  /// 数量を入力させるダイアログを表示する
+  /// @brief 使用量・購入量・棚卸数値を入力させるダイアログを表示する
+  /// @param context ビルドコンテキスト
+  /// @param title ダイアログタイトル
+  /// @param initialValue 初期入力値
+  /// @return 入力された数量（キャンセル時は null）
   Future<double?> _inputAmountDialog(
     BuildContext context,
     String title,
@@ -81,6 +105,11 @@ class InventoryCard extends StatelessWidget {
     );
   }
 
+  /// @brief 在庫数量更新を実行し、失敗時にスナックバーでエラーを通知する
+  /// @param context ビルドコンテキスト
+  /// @param amount 増減数量
+  /// @param type 更新種別（'used' または 'bought'）
+  /// @return 処理完了を表す Future
   Future<void> _updateQuantity(
     BuildContext context,
     double amount,
@@ -95,7 +124,9 @@ class InventoryCard extends StatelessWidget {
     }
   }
 
-  /// 使った量ボタンをタップしたときの処理
+  /// @brief 使った量メニューをタップしたときの処理
+  /// @param context ビルドコンテキスト
+  /// @return 処理完了を表す Future
   Future<void> onUsed(BuildContext context) async {
     final v = await _inputAmountDialog(
       context,
@@ -105,7 +136,9 @@ class InventoryCard extends StatelessWidget {
     await _updateQuantity(context, -v, 'used');
   }
 
-  /// 買った量ボタンをタップしたときの処理
+  /// @brief 買った量メニューをタップしたときの処理
+  /// @param context ビルドコンテキスト
+  /// @return 処理完了を表す Future
   Future<void> onBought(BuildContext context) async {
     final v = await _inputAmountDialog(
       context,
@@ -115,7 +148,9 @@ class InventoryCard extends StatelessWidget {
     await _updateQuantity(context, v, 'bought');
   }
 
-  /// 在庫ボタンをタップしたときの処理
+  /// @brief 棚卸し（在庫数指定）メニューをタップしたときの処理
+  /// @param context ビルドコンテキスト
+  /// @return 処理完了を表す Future
   Future<void> onStock(BuildContext context) async {
     final v = await _inputAmountDialog(
       context,
@@ -132,6 +167,8 @@ class InventoryCard extends StatelessWidget {
     }
   }
 
+  /// @brief メニューボタン押下時に操作一覧のボトムシートを表示する
+  /// @param context ビルドコンテキスト
   void _showActions(BuildContext context) {
     // メニューボタンを押したときに操作一覧を表示するボトムシート
     final loc = AppLocalizations.of(context)!;
@@ -179,6 +216,9 @@ class InventoryCard extends StatelessWidget {
     );
   }
 
+  /// @brief 在庫カードウィジェットを構築する
+  /// @param context ビルドコンテキスト
+  /// @return タップおよびメニュー操作を備えた Card ウィジェット
   @override
   Widget build(BuildContext context) {
     // ホーム画面や在庫一覧で表示される1商品のカードUI

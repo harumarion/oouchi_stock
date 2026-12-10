@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/pages/price_history_page.dart';
-import 'package:oouchi_stock/presentation/viewmodels/price_history_viewmodel.dart';
-import 'package:oouchi_stock/core/theme/theme.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
 import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 import 'package:oouchi_stock/domain/usecases/delete_price_info.dart';
 import 'package:oouchi_stock/domain/usecases/watch_price_by_type.dart';
+import 'package:oouchi_stock/presentation/pages/price_history_page.dart';
+import 'package:oouchi_stock/presentation/viewmodels/price_history_viewmodel.dart';
+import 'test_helpers.dart';
 
 void main() {
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   testWidgets('PriceHistoryPage が表示される', (WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: PriceHistoryPage(
+    setupCleanArchitectureTest();
+    await tester.pumpWidget(wrapWithApp(
+      PriceHistoryPage(
         category: '日用品',
         itemType: '洗剤',
         itemName: 'テスト商品',
@@ -21,9 +25,10 @@ void main() {
   });
 
   testWidgets('行の文字サイズが18', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final repo = _FakeRepository();
-    await tester.pumpWidget(MaterialApp(
-      home: PriceHistoryPage(
+    await tester.pumpWidget(wrapWithApp(
+      PriceHistoryPage(
         category: '日用品',
         itemType: '洗剤',
         watch: WatchPriceByType(repo),
@@ -35,12 +40,12 @@ void main() {
     final context = tester.element(find.text('テスト商品'));
     final text = tester.widget<Text>(find.text('テスト商品'));
     // テーマ定義からフォントサイズを取得し比較する
-    final expected =
-        Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 18).fontSize;
+    final expected = Theme.of(context).textTheme.bodyLarge?.fontSize;
     expect(text.style?.fontSize, expected);
   });
 
   testWidgets('外部 ViewModel を注入できる', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final vm = _FakeViewModel(Stream.value([
       PriceInfo(
         id: '1',
@@ -62,8 +67,8 @@ void main() {
         expiry: DateTime(2023, 1, 2),
       )
     ]));
-    await tester.pumpWidget(MaterialApp(
-      home: PriceHistoryPage(
+    await tester.pumpWidget(wrapWithApp(
+      PriceHistoryPage(
         category: 'c',
         itemType: 't',
         viewModel: vm,

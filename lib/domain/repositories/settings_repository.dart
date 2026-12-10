@@ -1,23 +1,31 @@
 import 'package:oouchi_stock/domain/entities/buy_list_condition_settings.dart';
 import 'package:oouchi_stock/domain/entities/purchase_decision_settings.dart';
 
-/// アプリのローカル設定（並び順・判定条件など）を永続化するリポジトリ
+/// @brief SettingsRepository: アプリのローカル設定（並び順・判定条件など）を永続化するリポジトリインターフェース
+///
+/// カテゴリの並び順、買い物リスト抽出条件、購入判定しきい値設定の読み書きを担当する。
 abstract class SettingsRepository {
-  /// カテゴリの並び順IDリストを読み込む
+  /// @brief カテゴリの並び順IDリストを読み込む
+  /// @return 保存されているカテゴリIDの並び順リスト
   Future<List<int>> loadCategoryOrder();
 
-  /// カテゴリの並び順IDリストを保存する
+  /// @brief カテゴリの並び順IDリストを保存する
+  /// @param ids 保存するカテゴリIDの並び順リスト
   Future<void> saveCategoryOrder(List<int> ids);
 
-  /// 買い物リスト抽出条件設定を読み込む
+  /// @brief 買い物リスト抽出条件設定を読み込む
+  /// @return 読み込まれた買い物予報抽出条件設定
   Future<BuyListConditionSettings> loadBuyListConditionSettings();
 
-  /// 買い物リスト抽出条件設定を保存する
+  /// @brief 買い物リスト抽出条件設定を保存する
+  /// @param settings 保存する買い物予報抽出条件設定
   Future<void> saveBuyListConditionSettings(BuyListConditionSettings settings);
 
-  /// 購入判定しきい値設定を読み込む
+  /// @brief 購入判定しきい値設定を読み込む
+  /// @return 読み込まれた購入判定しきい値設定
   Future<PurchaseDecisionSettings> loadPurchaseDecisionSettings();
 
-  /// 購入判定しきい値設定を保存する
+  /// @brief 購入判定しきい値設定を保存する
+  /// @param settings 保存する購入判定しきい値設定
   Future<void> savePurchaseDecisionSettings(PurchaseDecisionSettings settings);
 }

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/pages/edit_inventory_page.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
+import 'package:oouchi_stock/presentation/pages/edit_inventory_page.dart';
+import 'test_helpers.dart';
 
 void main() {
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   testWidgets('カテゴリ読み込み前はローディング表示', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final cat = Category(id: 1, name: '日用品', createdAt: DateTime.now());
-    await tester.pumpWidget(MaterialApp(
-      home: EditInventoryPage(
+    await tester.pumpWidget(wrapWithApp(
+      EditInventoryPage(
         id: '1',
         itemName: 'ティッシュ',
         category: cat,
@@ -22,9 +28,10 @@ void main() {
   });
 
   testWidgets('品種が無いカテゴリを選択してもエラーにならない', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final cat = Category(id: 1, name: '日用品', createdAt: DateTime.now());
-    await tester.pumpWidget(MaterialApp(
-      home: EditInventoryPage(
+    await tester.pumpWidget(wrapWithApp(
+      EditInventoryPage(
         id: '1',
         itemName: 'ティッシュ',
         category: cat,
@@ -35,16 +42,16 @@ void main() {
         note: '',
       ),
     ));
-    // 初期状態ではローディングが表示される
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('品種リストに無い初期値でもそのまま表示される',
       (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final cat = Category(id: 1, name: '日用品', createdAt: DateTime.now());
     await tester.pumpWidget(
-      MaterialApp(
-        home: EditInventoryPage(
+      wrapWithApp(
+        EditInventoryPage(
           id: '1',
           itemName: 'ティッシュ',
           category: cat,
@@ -64,10 +71,11 @@ void main() {
   });
 
   testWidgets('容量入力欄が表示される', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final cat = Category(id: 1, name: '日用品', createdAt: DateTime.now());
     await tester.pumpWidget(
-      MaterialApp(
-        home: EditInventoryPage(
+      wrapWithApp(
+        EditInventoryPage(
           id: '1',
           itemName: 'ティッシュ',
           category: cat,

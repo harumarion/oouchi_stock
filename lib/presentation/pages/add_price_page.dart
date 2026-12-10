@@ -6,21 +6,32 @@ import 'package:oouchi_stock/core/utils/unit_localization.dart';
 import 'package:oouchi_stock/presentation/widgets/inventory_dropdown.dart';
 import 'package:oouchi_stock/presentation/pages/add_inventory_page.dart';
 
-// セール情報追加画面
-
+/// @brief セール情報追加画面（AddPricePage）
+///
+/// 画面名: セール情報追加画面
+/// 対象商品・期限・数量・容量・通常価格・セール価格・店舗などを入力し、単価をリアルタイム計算して保存する
 class AddPricePage extends StatefulWidget {
+  /// @brief AddPricePage のコンストラクタ
+  /// @param key ウィジェットキー
   const AddPricePage({super.key});
 
+  /// @brief セール情報追加画面の状態管理クラスを生成する
+  /// @return 生成された _AddPricePageState インスタンス
   @override
   State<AddPricePage> createState() => _AddPricePageState();
 }
 
+/// @brief AddPricePage の状態管理クラス
+///
+/// セール終了日のカレンダー選択・各入力フィールドの変更・保存ボタン押下イベントを管理する
 class _AddPricePageState extends State<AddPricePage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final AddPriceViewModel _viewModel;
-  /// 期限入力欄に表示する日付テキスト
+
+  /// _expiryController: 期限入力欄に表示する日付テキストコントローラ
   late final TextEditingController _expiryController;
 
+  /// @brief 画面初期化時に ViewModel とセール終了日初期値を設定する
   @override
   void initState() {
     super.initState();
@@ -35,6 +46,7 @@ class _AddPricePageState extends State<AddPricePage> {
     });
   }
 
+  /// @brief 画面破棄時に ViewModel と日付コントローラを解放する
   @override
   void dispose() {
     _viewModel.dispose();
@@ -42,8 +54,11 @@ class _AddPricePageState extends State<AddPricePage> {
     super.dispose();
   }
 
-  // 画面のウィジェットツリーを組み立てる
-  // ユーザーが入力値を変更するたびに計算結果を表示
+  /// @brief セール情報追加画面のウィジェットツリーを構築する
+  ///
+  /// ユーザーが入力値を変更するたびに下部サマリーカードへ計算結果を反映する
+  /// @param context ビルドコンテキスト
+  /// @return 入力フォームおよび単価サマリーを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -188,7 +203,9 @@ class _AddPricePageState extends State<AddPricePage> {
     );
   }
 
-  /// 合計容量と単価を表示するカード
+  /// @brief 合計容量と単価を表示するサマリーカードを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 合計容量と単価を表示する Card ウィジェット
   Widget _buildSummaryCard(BuildContext context) {
     return Card(
       margin: const EdgeInsets.all(16),

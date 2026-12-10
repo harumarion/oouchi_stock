@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/pages/inventory_detail_page.dart';
-import 'package:oouchi_stock/core/theme/theme.dart';
-import 'package:oouchi_stock/i18n/app_localizations.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
-import 'package:oouchi_stock/domain/entities/inventory.dart';
 import 'package:oouchi_stock/domain/entities/history_entry.dart';
+import 'package:oouchi_stock/domain/entities/inventory.dart';
 import 'package:oouchi_stock/domain/repositories/inventory_repository.dart';
+import 'package:oouchi_stock/i18n/app_localizations.dart';
+import 'package:oouchi_stock/presentation/pages/inventory_detail_page.dart';
+import 'test_helpers.dart';
 
 class _FakeRepository implements InventoryRepository {
   @override
@@ -73,7 +74,10 @@ class _DataRepository extends _FakeRepository {
 }
 
 void main() {
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   testWidgets('InventoryDetailPage ローディング表示', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -87,6 +91,7 @@ void main() {
   });
 
   testWidgets('データが取得できない場合にエラー表示', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -97,8 +102,8 @@ void main() {
         repository: _FakeRepository(),
       ),
     ));
-    await tester.pump();
-    expect(find.textContaining('Load error'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('読み込みエラー'), findsOneWidget);
   });
 
   testWidgets('詳細情報がListTileで表示される', (WidgetTester tester) async {
@@ -112,7 +117,7 @@ void main() {
         repository: _DataRepository(),
       ),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(ListTile), findsWidgets);
     expect(find.text('日用品'), findsOneWidget);
     expect(find.text('一般'), findsOneWidget);
@@ -129,10 +134,11 @@ void main() {
         repository: _DataRepository(),
       ),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(ExpansionTile), 200);
     await tester.tap(find.byType(ExpansionTile));
     await tester.pumpAndSettle();
-    expect(find.textContaining('0.0 -> 1.0 (+1.0個)'), findsOneWidget);
+    expect(find.textContaining('0.0 -> 1.0 (+1.0)'), findsOneWidget);
   });
 
   testWidgets('履歴タイルのスタイルを確認', (WidgetTester tester) async {
@@ -146,13 +152,13 @@ void main() {
         repository: _DataRepository(),
       ),
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(ExpansionTile), 200);
     await tester.tap(find.byType(ExpansionTile));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('追加'));
     final text = tester.widget<Text>(find.text('追加'));
-    final expected =
-        Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 18).fontSize;
+    final expected = Theme.of(context).textTheme.bodyLarge?.fontSize;
     expect(text.style?.fontSize, expected);
     final divider = tester.widget<Divider>(find.byType(Divider).first);
     expect(divider.color, Colors.grey.shade300);

@@ -16,45 +16,66 @@ import 'package:oouchi_stock/domain/usecases/update_quantity.dart';
 import 'package:oouchi_stock/domain/usecases/watch_buy_items.dart';
 import 'package:oouchi_stock/domain/usecases/watch_inventory.dart';
 
-/// 買い物予報画面の状態を管理する ViewModel
-/// カテゴリ読み込みや条件設定、リスト操作を担当する
+/// @brief 買い物リスト画面（BuyListPage）の状態を管理する ViewModel
+///
+/// カテゴリ読み込みや条件設定、買い物リストの手動追加・削除、在庫数量更新を担当する。
 class BuyListViewModel extends ChangeNotifier {
-  /// DI ファクトリ（買い物リスト画面で利用する依存を集約）
+  /// _factory: DI ファクトリ（買い物リスト画面で利用する依存を集約）
   final DependencyFactory _factory;
-  /// 在庫リポジトリ
+
+  /// repository: 在庫リポジトリ
   final InventoryRepository repository;
-  /// 買い物リスト追加ユースケース
+
+  /// addUsecase: 買い物リスト追加ユースケース
   final AddBuyItem addUsecase;
-  /// 買い物リスト削除ユースケース
+
+  /// removeUsecase: 買い物リスト削除ユースケース
   final RemoveBuyItem removeUsecase;
-  /// 買い物リスト監視ユースケース
+
+  /// watchUsecase: 買い物リスト監視ユースケース
   final WatchBuyItems watchUsecase;
-  /// 在庫数量更新ユースケース
+
+  /// _updateQuantity: 在庫数量更新ユースケース
   final UpdateQuantity _updateQuantity;
-  /// 在庫監視ユースケース
+
+  /// _watchInventory: 在庫監視ユースケース
   final WatchInventory _watchInventory;
-  /// 残り日数計算ユースケース
+
+  /// _calcDaysLeft: 残り日数計算ユースケース
   final CalculateDaysLeft _calcDaysLeft;
 
-  /// 買い物リストを保存するリポジトリ
+  /// _buyRepository: 買い物リストおよび無視リストを保存するリポジトリ
   final BuyListRepository _buyRepository;
 
-  /// 追加テキスト入力用コントローラ
+  /// itemController: 手動追加テキスト入力用コントローラ
   final TextEditingController itemController = TextEditingController();
 
-  /// カテゴリ一覧
+  /// categories: 表示順適用済みのカテゴリ一覧
   List<Category> categories = [];
-  /// 読み込み済みかどうか
+
+  /// loaded: 初期データの読み込みが完了したかどうか
   bool loaded = false;
-  /// 条件設定
+
+  /// condition: 買い物リスト自動追加の条件設定
   BuyListConditionSettings? condition;
 
-
+  /// _invSub: 条件に合致した在庫を監視するストリーム購読
   StreamSubscription<List<Inventory>>? _invSub;
 
-  /// 手動削除した在庫ID一覧
+  /// _ignoredIds: 手動削除して自動追加対象から除外した在庫 ID 一覧
   Set<String> _ignoredIds = {};
 
+  /// @brief 買い物リスト画面用の ViewModel を生成するファクトリコンストラクタ
+  /// @param repository 差し替え用の在庫リポジトリ
+  /// @param buyRepository 差し替え用の買い物リストリポジトリ
+  /// @param addUsecase 差し替え用の買い物リスト追加ユースケース
+  /// @param removeUsecase 差し替え用の買い物リスト削除ユースケース
+  /// @param watchUsecase 差し替え用の買い物リスト監視ユースケース
+  /// @param updateQuantity 差し替え用の在庫数量更新ユースケース
+  /// @param watchInventory 差し替え用の在庫監視ユースケース
+  /// @param calcDaysLeft 差し替え用の残り日数計算ユースケース
+  /// @param factory テスト時などに利用する DI ファクトリ
+  /// @return 初期化された BuyListViewModel インスタンス
   factory BuyListViewModel({
     InventoryRepository? repository,
     BuyListRepository? buyRepository,
@@ -88,6 +109,16 @@ class BuyListViewModel extends ChangeNotifier {
     );
   }
 
+  /// @brief 依存関係を受け取って BuyListViewModel を初期化する内部コンストラクタ
+  /// @param factory DI ファクトリ
+  /// @param repository 在庫リポジトリ
+  /// @param buyRepository 買い物リストリポジトリ
+  /// @param addUsecase 買い物リスト追加ユースケース
+  /// @param removeUsecase 買い物リスト削除ユースケース
+  /// @param watchUsecase 買い物リスト監視ユースケース
+  /// @param updateQuantity 在庫数量更新ユースケース
+  /// @param watchInventory 在庫監視ユースケース
+  /// @param calcDaysLeft 残り日数計算ユースケース
   BuyListViewModel._({
     required DependencyFactory factory,
     required this.repository,
@@ -104,16 +135,20 @@ class BuyListViewModel extends ChangeNotifier {
         _watchInventory = watchInventory,
         _calcDaysLeft = calcDaysLeft;
 
-  /// 買い物リストストリーム
+  /// @brief 買い物リスト一覧を監視するストリームを取得する
+  /// @return 買い物アイテム一覧のストリーム
   Stream<List<BuyItem>> get stream => watchUsecase();
 
-  /// 手動削除した在庫ID一覧を読み込む
+  /// @brief 手動削除された在庫 ID 一覧をリポジトリから読み込む
+  /// @return 非同期処理の完了を表す Future
   Future<void> _loadIgnored() async {
     final ids = await _buyRepository.loadIgnoredIds();
     _ignoredIds = ids.toSet();
   }
 
-  /// 初期データを読み込む
+  /// @brief 買い物リスト画面の初期表示時にカテゴリ・条件設定・在庫監視を読み込む
+  /// @param initialCategories 呼び出し元から渡される初期カテゴリ一覧
+  /// @return 非同期処理の完了を表す Future
   Future<void> load({List<Category>? initialCategories}) async {
     try {
       await _invSub?.cancel();
@@ -150,20 +185,23 @@ class BuyListViewModel extends ChangeNotifier {
     }
   }
 
-  /// カテゴリ更新処理
+  /// @brief 設定画面などから戻った際にカテゴリ一覧を更新して画面へ通知する
+  /// @param list 更新後のカテゴリ一覧
   void updateCategories(List<Category> list) {
     categories = List<Category>.from(list);
     notifyListeners();
   }
 
-  /// 再読み込み処理
+  /// @brief 買い物リスト画面の引っ張り更新時などに初期データを再読み込みする
+  /// @return 非同期処理の完了を表す Future
   Future<void> refresh() async {
     loaded = false;
     notifyListeners();
     await load();
   }
 
-  /// 手動追加処理
+  /// @brief 買い物リスト画面の追加フォームから入力された商品名を手動で買い物リストへ追加する
+  /// @return 非同期処理の完了を表す Future
   Future<void> addManualItem() async {
     final text = itemController.text.trim();
     if (text.isEmpty) return;
@@ -177,20 +215,30 @@ class BuyListViewModel extends ChangeNotifier {
     itemController.clear();
   }
 
-  /// 在庫詳細画面やカード操作で数量を変更したときに呼ばれる
+  /// @brief 在庫詳細画面やカード操作で数量を変更した際に在庫数更新と無視リスト解除を行う
+  /// @param id 対象の在庫 ID
+  /// @param amount 変更量
+  /// @param type 更新種別（購入・消費など）
+  /// @return 非同期処理の完了を表す Future
   Future<void> updateQuantity(String id, double amount, String type) async {
     await _updateQuantity(id, amount, type);
     await _buyRepository.removeIgnoredId(id);
     _ignoredIds.remove(id);
   }
 
-  /// 在庫を監視
+  /// @brief 指定 ID の在庫情報を監視するストリームを取得する
+  /// @param id 監視対象の在庫 ID
+  /// @return 在庫情報（存在しない場合は null）のストリーム
   Stream<Inventory?> watchInventory(String id) => _watchInventory(id);
 
-  /// 残り日数を計算
+  /// @brief 在庫情報から残り日数を計算する
+  /// @param inv 計算対象の在庫エンティティ
+  /// @return 推定残り日数
   Future<int> calcDaysLeft(Inventory inv) => _calcDaysLeft(inv);
 
-  /// BuyListPage でカードをスワイプして削除したときの処理
+  /// @brief 買い物リスト画面でカードをスワイプして削除した際にリストから削除し無視リストへ登録する
+  /// @param item 削除対象の買い物アイテム
+  /// @return 非同期処理の完了を表す Future
   Future<void> removeItem(BuyItem item) async {
     await removeUsecase(item);
     if (item.inventoryId != null) {
@@ -199,6 +247,7 @@ class BuyListViewModel extends ChangeNotifier {
     }
   }
 
+  /// @brief ViewModel 破棄時に在庫監視ストリームと入力コントローラを解放する
   @override
   void dispose() {
     _invSub?.cancel();

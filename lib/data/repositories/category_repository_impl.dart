@@ -7,8 +7,13 @@ import 'package:oouchi_stock/domain/repositories/category_repository.dart';
 import 'package:oouchi_stock/core/utils/date_time_parser.dart';
 import 'package:oouchi_stock/core/utils/firestore_refs.dart';
 
-/// Firestore でカテゴリを保存・取得するリポジトリ実装
+/// @brief カテゴリリポジトリ実装（CategoryRepositoryImpl）
+///
+/// Firestore でカテゴリ情報を保存・取得・監視・更新・削除するリポジトリ実装。
 class CategoryRepositoryImpl implements CategoryRepository {
+  /// @brief Firestoreのドキュメントからカテゴリエンティティを生成する内部処理
+  /// @param doc Firestoreのクエリドキュメントスナップショット
+  /// @return 変換後のカテゴリエンティティ
   Category _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
     return Category(
@@ -19,6 +24,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
     );
   }
 
+  /// @brief カテゴリ一覧の変更を監視する（カテゴリ設定画面・在庫一覧画面表示時）
+  /// @return カテゴリリストを流すストリーム（未認証時は空リスト）
   @override
   Stream<List<Category>> watchCategories() {
     final col = userCollectionOrNull('categories');
@@ -29,6 +36,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
         .map((snapshot) => snapshot.docs.map(_fromDoc).toList());
   }
 
+  /// @brief カテゴリ一覧を一度だけ取得する（画面初期読み込み時）
+  /// @return カテゴリのリスト（未取得・エラー時は空リスト）
   @override
   Future<List<Category>> fetchCategories() async {
     try {
@@ -43,6 +52,9 @@ class CategoryRepositoryImpl implements CategoryRepository {
     }
   }
 
+  /// @brief 新しいカテゴリを追加する（カテゴリ設定画面で追加ボタン押下時）
+  /// @param category 追加するカテゴリエンティティ
+  /// @return 作成されたFirestoreドキュメントのID
   @override
   Future<String> addCategory(Category category) async {
     try {
@@ -59,6 +71,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
     }
   }
 
+  /// @brief 既存のカテゴリ情報を更新する（カテゴリ設定画面で編集保存時）
+  /// @param category 更新後のカテゴリエンティティ
   @override
   Future<void> updateCategory(Category category) async {
     try {
@@ -83,6 +97,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
     }
   }
 
+  /// @brief 指定IDのカテゴリを削除する（カテゴリ設定画面で削除操作時）
+  /// @param categoryId 削除対象のカテゴリID
   @override
   Future<void> deleteCategory(int categoryId) async {
     try {
