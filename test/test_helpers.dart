@@ -281,6 +281,9 @@ class FakeItemTypeRepository implements ItemTypeRepository {
   Future<void> deleteItemType(int itemTypeId) async {
     items.removeWhere((e) => e.id == itemTypeId);
   }
+
+  @override
+  Future<void> insertDefaultsIfEmpty() async {}
 }
 
 /// テスト用の広告設定リポジトリ Fake

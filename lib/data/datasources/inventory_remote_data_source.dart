@@ -5,17 +5,22 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:oouchi_stock/core/utils/firestore_refs.dart';
 
-/// Firestoreへの在庫関連アクセスを担当するデータソース
-/// 在庫一覧画面や在庫詳細画面が利用する永続化処理を集約する
+/// @brief 在庫リモートデータソース（InventoryRemoteDataSource）
+///
+/// Firestoreへの在庫関連アクセスを担当するデータソース。
+/// 在庫一覧画面、在庫詳細画面、在庫追加・編集画面などが利用する永続化処理を集約する。
 class InventoryRemoteDataSource {
-  /// 定数コンストラクタ
+  /// @brief 定数コンストラクタ
   const InventoryRemoteDataSource();
 
-  /// Firestore上の在庫コレクション参照を取得する
+  /// @brief Firestore上の在庫コレクション参照を取得する
+  /// @return ユーザー配下の inventory コレクション参照
   CollectionReference<Map<String, dynamic>> get _collection =>
       userCollection('inventory');
 
-  /// カテゴリ別の在庫ドキュメントを監視する
+  /// @brief カテゴリ別の在庫ドキュメントを監視する（在庫一覧画面表示時）
+  /// @param category 監視対象のカテゴリ名
+  /// @return 在庫ドキュメントリストを流すストリーム
   Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
       watchInventoriesByCategory(String category) {
     return _collection
@@ -25,14 +30,18 @@ class InventoryRemoteDataSource {
         .map((snapshot) => snapshot.docs);
   }
 
-  /// 全在庫ドキュメントを取得する
+  /// @brief 全在庫ドキュメントを取得する（買い物予報・一覧初期取得時など）
+  /// @return 全在庫のクエリドキュメントリスト
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
       fetchAllInventories() async {
     final snapshot = await _collection.orderBy('createdAt').get();
     return snapshot.docs;
   }
 
-  /// Firestoreに在庫を追加し、履歴も初期登録する
+  /// @brief Firestoreに在庫を追加し、履歴も初期登録する（在庫追加画面で保存ボタン押下時）
+  /// @param inventoryData Firestoreに保存する在庫フィールドのMap
+  /// @param initialQuantity 初期登録時の在庫数量
+  /// @return 作成された在庫ドキュメントのID
   Future<String> addInventory(
       Map<String, dynamic> inventoryData, double initialQuantity) async {
     try {
@@ -52,7 +61,10 @@ class InventoryRemoteDataSource {
     }
   }
 
-  /// 在庫数量を変更し履歴を記録する
+  /// @brief 在庫数量を変更し履歴を記録する（在庫一覧画面での+/-ボタン押下時など）
+  /// @param id 対象の在庫ドキュメントID
+  /// @param amount 増減させる数量（加算は正、減算は負）
+  /// @param type 履歴種別（'add' や 'used' など）
   Future<void> updateQuantity(String id, double amount, String type) async {
     final doc = _collection.doc(id);
     try {
@@ -92,7 +104,9 @@ class InventoryRemoteDataSource {
     }
   }
 
-  /// 在庫情報を更新する
+  /// @brief 在庫情報を更新する（在庫編集画面で保存ボタン押下時）
+  /// @param id 更新対象の在庫ドキュメントID
+  /// @param updateData 更新フィールドを含むMap
   Future<void> updateInventory(
       String id, Map<String, dynamic> updateData) async {
     try {
@@ -103,13 +117,17 @@ class InventoryRemoteDataSource {
     }
   }
 
-  /// 個別の在庫ドキュメントを監視する
+  /// @brief 個別の在庫ドキュメントを監視する（在庫詳細画面表示時）
+  /// @param id 監視対象の在庫ドキュメントID
+  /// @return 単一在庫ドキュメントのスナップショットストリーム
   Stream<DocumentSnapshot<Map<String, dynamic>>> watchInventory(
       String id) {
     return _collection.doc(id).snapshots();
   }
 
-  /// 履歴ドキュメントを監視する
+  /// @brief 履歴ドキュメントを監視する（在庫詳細画面の履歴タブ表示時）
+  /// @param id 対象の在庫ドキュメントID
+  /// @return 履歴ドキュメントリストを流すストリーム
   Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>> watchHistory(
       String id) {
     return _collection
@@ -120,7 +138,11 @@ class InventoryRemoteDataSource {
         .map((snapshot) => snapshot.docs);
   }
 
-  /// 棚卸し結果を記録する
+  /// @brief 棚卸し結果を記録する（在庫詳細画面で棚卸し実行時）
+  /// @param id 対象の在庫ドキュメントID
+  /// @param before 棚卸し前の数量
+  /// @param after 棚卸し後の数量
+  /// @param diff 数量の差分
   Future<void> stocktake(
       String id, double before, double after, double diff) async {
     final doc = _collection.doc(id);
@@ -155,7 +177,8 @@ class InventoryRemoteDataSource {
     }
   }
 
-  /// 在庫を削除する
+  /// @brief 在庫および配下の履歴を削除する（在庫詳細画面で削除ボタン押下時）
+  /// @param id 削除対象の在庫ドキュメントID
   Future<void> deleteInventory(String id) async {
     final doc = _collection.doc(id);
     try {
@@ -172,7 +195,9 @@ class InventoryRemoteDataSource {
     }
   }
 
-  /// 残量が閾値以下の在庫を監視する
+  /// @brief 残量が閾値以下の在庫を監視する（買い物リスト画面での不足検知時）
+  /// @param threshold 購入対象とみなす総容量の閾値
+  /// @return 閾値以下の在庫ドキュメントリストを流すストリーム
   Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>> watchNeedsBuy(
       double threshold) {
     return _collection
@@ -182,7 +207,8 @@ class InventoryRemoteDataSource {
         .map((snapshot) => snapshot.docs);
   }
 
-  /// 履歴から月あたりの消費量を再計算する内部処理
+  /// @brief 履歴から過去30日間の月次消費量を再計算し、在庫ドキュメントを更新する内部処理
+  /// @param id 再計算対象の在庫ドキュメントID
   Future<void> _recalculateMonthlyConsumption(String id) async {
     try {
       final monthAgo = DateTime.now().subtract(const Duration(days: 30));

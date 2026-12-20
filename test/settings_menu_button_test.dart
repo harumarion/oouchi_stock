@@ -21,10 +21,10 @@ void main() {
       ),
     ));
     // メニューボタンをタップしてポップアップを表示
-    await tester.tap(find.byType(SettingsMenuButton));
+    await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     // PopupMenuItem は1件のみであることを確認
-    expect(find.byType(PopupMenuItem), findsOneWidget);
+    expect(find.byType(PopupMenuItem<String>), findsOneWidget);
     // セール情報管理の文言が存在しないことを確認
     expect(find.text('セール情報管理'), findsNothing);
   });

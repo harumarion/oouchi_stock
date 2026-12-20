@@ -1,30 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// アプリ共通のテーマを定義するクラス
+/// @brief アプリ共通のテーマを定義するクラス
+///
+/// 全画面で共有する配色・フォントサイズ・Material3 テーマ設定を提供する
 class AppTheme {
-  // アクションに使用するメインカラー
+  /// primaryColor: アクションに使用するメインカラー
   static const Color primaryColor = Color(0xFF4A90E2);
-  // 画面の背景色
+
+  /// scaffoldBackgroundColor: 画面の背景色
   static const Color scaffoldBackgroundColor = Color(0xFFEFF6FD);
-  // セール表示に利用する色
+
+  /// saleColor: セール表示や強調エラー表示に利用する色
   static const Color saleColor = Color(0xFFE65100);
-  // 成功や推奨を示す色
+
+  /// successColor: 成功や推奨を示す色
   static const Color successColor = Color(0xFF43A047);
-  // メインテキストの色
+
+  /// textColor: メインテキストの色
   static const Color textColor = Color(0xFF212121);
-  // 補助テキストの色
+
+  /// subTextColor: 補助テキストの色
   static const Color subTextColor = Color(0xFF616161);
 
-  // カードタイトルのフォントサイズ
+  /// cardTitleFontSize: カードタイトルのフォントサイズ
   static const double cardTitleFontSize = 18;
-  // カード情報表示のフォントサイズ
+
+  /// cardInfoFontSize: カード情報表示のフォントサイズ
   static const double cardInfoFontSize = 16;
-  // 詳細画面で使用するフォントサイズ
+
+  /// detailFontSize: 詳細画面で使用するフォントサイズ
   static const double detailFontSize = 18;
 
-  /// ライトテーマの定義
-  /// MaterialApp の `theme` に設定され、全画面で利用されます。
+  /// @brief ライトテーマの定義を取得する（MaterialApp の theme に設定され全画面で利用される）
+  /// @return アプリ全体で共通利用する ThemeData
   static ThemeData get lightTheme {
     // アプリ全体で使用するテキストスタイルを定義
     // 各画面のウィジェットツリー生成時に参照されます

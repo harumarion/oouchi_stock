@@ -6,14 +6,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:oouchi_stock/main.dart';
-import 'package:oouchi_stock/presentation/viewmodels/main_viewmodel.dart';
-import 'package:oouchi_stock/presentation/pages/add_category_page.dart';
-import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/core/theme/theme.dart';
+import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/main.dart';
+import 'package:oouchi_stock/presentation/pages/add_category_page.dart';
+import 'package:oouchi_stock/presentation/viewmodels/main_viewmodel.dart';
 import 'package:oouchi_stock/presentation/widgets/splash_screen.dart';
 import 'firebase_test_utils.dart';
+import 'test_helpers.dart';
 
 /// テスト用のダミー MainViewModel。通信や初期化処理を行わない。
 class _DummyMainViewModel extends MainViewModel {
@@ -25,24 +26,29 @@ class _DummyMainViewModel extends MainViewModel {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  tearDown(() => RepositoryFactory.instance.resetForTest());
 
   // アプリを起動した際、タイトルが表示されるかどうかを確認
   testWidgets('アプリが起動する', (WidgetTester tester) async {
-    // Firebase の初期化をモック
     await setupFirebaseCoreMocks();
+    setupCleanArchitectureTest(
+      categoryRepository: FakeCategoryRepository([
+        Category(id: 1, name: '日用品', createdAt: DateTime.now()),
+      ]),
+    );
     final vm = _DummyMainViewModel()..locale = const Locale('ja');
     final categories = [
       Category(id: 1, name: '日用品', createdAt: DateTime.now())
     ];
-    // MyApp 起動。画面タイトルが表示されることを確認
     await tester.pumpWidget(MyApp(initialCategories: categories, viewModel: vm));
+    await tester.pumpAndSettle();
     expect(find.text('買い物予報'), findsOneWidget);
   });
 
   // カテゴリ追加画面で名前を空のまま保存した場合にバリデーションエラーが出ることを確認
   testWidgets('カテゴリ名未入力で保存するとバリデーションエラーが表示される',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: AddCategoryPage()));
+    await tester.pumpWidget(wrapWithApp(const AddCategoryPage()));
     await tester.tap(find.text('保存'));
     await tester.pump();
     expect(find.text('必須項目です'), findsOneWidget);

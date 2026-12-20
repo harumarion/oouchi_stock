@@ -7,13 +7,17 @@ import 'package:oouchi_stock/core/utils/firestore_refs.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
 import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 
-/// Firestore を利用した価格情報のリポジトリ実装
+/// @brief 価格情報リポジトリ実装（PriceRepositoryImpl）
+///
+/// Firestore を利用してセール・価格情報の登録・更新・監視・削除を行うリポジトリ実装。
 class PriceRepositoryImpl implements PriceRepository {
-  /// デフォルトコンストラクタ
+  /// @brief デフォルトコンストラクタ
   PriceRepositoryImpl();
 
+  /// @brief 価格情報を追加してドキュメントIDを返す（セール情報追加画面で保存ボタン押下時）
+  /// @param info 登録する価格情報エンティティ
+  /// @return 作成されたFirestoreドキュメントのID
   @override
-  /// 価格情報を追加してIDを返す
   Future<String> addPriceInfo(PriceInfo info) async {
     final doc = await userCollection('priceInfos').add({
       'inventoryId': info.inventoryId,
@@ -41,8 +45,9 @@ class PriceRepositoryImpl implements PriceRepository {
     return doc.id;
   }
 
+  /// @brief 既存の価格情報を更新する（セール情報編集画面で保存ボタン押下時）
+  /// @param info 更新後の価格情報エンティティ
   @override
-  /// 価格情報を更新する
   Future<void> updatePriceInfo(PriceInfo info) async {
     await userCollection('priceInfos').doc(info.id).update({
       'inventoryId': info.inventoryId,
@@ -65,8 +70,10 @@ class PriceRepositoryImpl implements PriceRepository {
     });
   }
 
+  /// @brief カテゴリ別の価格情報を監視する（セール情報一覧画面でカテゴリ表示時）
+  /// @param category 監視対象のカテゴリ名
+  /// @return 価格情報エンティティのリストを流すストリーム
   @override
-  /// カテゴリ別の価格情報を監視する
   Stream<List<PriceInfo>> watchByCategory(String category) {
     return userCollection('priceInfos')
         .where('category', isEqualTo: category)
@@ -75,8 +82,11 @@ class PriceRepositoryImpl implements PriceRepository {
         .map((snapshot) => snapshot.docs.map(_fromDoc).toList());
   }
 
+  /// @brief カテゴリと品種で絞り込んだ価格情報を監視する（価格比較・買い時判定時）
+  /// @param category 対象のカテゴリ名
+  /// @param itemType 対象の品種名
+  /// @return 該当する価格情報エンティティのリストを流すストリーム
   @override
-  /// カテゴリと品種で価格情報を監視する
   Stream<List<PriceInfo>> watchByType(String category, String itemType) {
     return userCollection('priceInfos')
         .where('category', isEqualTo: category)
@@ -86,6 +96,9 @@ class PriceRepositoryImpl implements PriceRepository {
         .map((snapshot) => snapshot.docs.map(_fromDoc).toList());
   }
 
+  /// @brief Firestoreのドキュメントから価格情報エンティティを生成する内部処理
+  /// @param doc Firestoreのクエリドキュメントスナップショット
+  /// @return 変換後の価格情報エンティティ
   PriceInfo _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
     final checkedAt = parseDateTime(data['checkedAt']);
@@ -114,8 +127,9 @@ class PriceRepositoryImpl implements PriceRepository {
     );
   }
 
+  /// @brief 指定IDの価格情報を削除する（セール情報詳細・一覧で削除操作時）
+  /// @param id 削除対象の価格情報ドキュメントID
   @override
-  /// 価格情報を削除する
   Future<void> deletePriceInfo(String id) async {
     try {
       await userCollection('priceInfos').doc(id).delete();
@@ -125,8 +139,9 @@ class PriceRepositoryImpl implements PriceRepository {
     }
   }
 
+  /// @brief 在庫IDに紐づくセール情報を一括削除する（在庫詳細画面で在庫削除時）
+  /// @param inventoryId 紐付け元の在庫ID
   @override
-  /// 在庫IDに紐づくセール情報を削除する
   Future<void> deleteByInventoryId(String inventoryId) async {
     try {
       final snapshot = await userCollection('priceInfos')

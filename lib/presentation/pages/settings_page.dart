@@ -9,12 +9,29 @@ import 'package:intl/intl.dart';
 import 'package:oouchi_stock/presentation/viewmodels/settings_viewmodel.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
 
-/// 設定画面。カテゴリ設定ページへの遷移を提供する
+/// @brief 設定画面（SettingsPage）
+///
+/// 画面名: 設定画面
+/// カテゴリ設定・品種設定・言語設定・買い物予報条件設定・購入判定設定への画面遷移、広告表示切り替え、およびバックアップ・復元機能を提供する
 class SettingsPage extends StatefulWidget {
+  /// categories: 各設定画面へ引き継ぐ現在のカテゴリ一覧
   final List<Category> categories;
+
+  /// onChanged: カテゴリ設定変更時のコールバック
   final ValueChanged<List<Category>> onChanged;
+
+  /// onLocaleChanged: 表示言語変更時のコールバック
   final ValueChanged<Locale> onLocaleChanged;
+
+  /// onConditionChanged: 買い物予報条件変更時のコールバック
   final VoidCallback onConditionChanged;
+
+  /// @brief SettingsPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param categories カテゴリ一覧
+  /// @param onChanged カテゴリ更新時コールバック
+  /// @param onLocaleChanged 言語更新時コールバック
+  /// @param onConditionChanged 予報条件更新時コールバック
   const SettingsPage({
     super.key,
     required this.categories,
@@ -23,13 +40,20 @@ class SettingsPage extends StatefulWidget {
     required this.onConditionChanged,
   });
 
+  /// @brief 設定画面の状態管理クラスを生成する
+  /// @return 生成された _SettingsPageState インスタンス
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
+/// @brief SettingsPage の状態管理クラス
+///
+/// 広告設定・バックアップ/復元処理を行う ViewModel の管理と確認ダイアログ・結果通知を制御する
 class _SettingsPageState extends State<SettingsPage> {
+  /// _viewModel: 広告設定・バックアップ/復元状態を管理する ViewModel
   late final SettingsViewModel _viewModel;
 
+  /// @brief 画面初期化時に ViewModel を生成して変更リスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -37,13 +61,15 @@ class _SettingsPageState extends State<SettingsPage> {
       ..addListener(() { if (mounted) setState(() {}); });
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
-  /// バックアップボタン押下時に実行
+  /// @brief バックアップボタン押下時に確認ダイアログを表示し、承認後にバックアップを実行して結果を通知する
+  /// @return バックアップ処理完了を表す Future
   Future<void> _backup() async {
     final loc = AppLocalizations.of(context)!;
     final result = await showDialog<bool>(
@@ -72,7 +98,8 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// 復元ボタン押下時に実行
+  /// @brief 復元ボタン押下時に確認ダイアログを表示し、承認後にバックアップからデータを復元する
+  /// @return 復元処理完了を表す Future
   Future<void> _restore() async {
     final loc = AppLocalizations.of(context)!;
     final backupTime = _viewModel.backupTime;
@@ -108,6 +135,9 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// @brief 設定画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 各種設定カード・スイッチ・バックアップ/復元ボタンを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

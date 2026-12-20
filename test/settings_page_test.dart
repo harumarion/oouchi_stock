@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/pages/settings_page.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/domain/entities/category.dart';
+import 'package:oouchi_stock/presentation/pages/settings_page.dart';
+import 'test_helpers.dart';
 
 void main() {
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   testWidgets('SettingsPage リスト表示', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final categories = [Category(id: 1, name: '日用品', createdAt: DateTime.now())];
-    await tester.pumpWidget(MaterialApp(
-      home: SettingsPage(
+    await tester.pumpWidget(wrapWithApp(
+      SettingsPage(
         categories: categories,
         onChanged: (_) {},
         onLocaleChanged: (_) {},
@@ -23,9 +28,10 @@ void main() {
   });
 
   testWidgets('バックアップ確認ダイアログ表示', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final categories = [Category(id: 1, name: '日用品', createdAt: DateTime.now())];
-    await tester.pumpWidget(MaterialApp(
-      home: SettingsPage(
+    await tester.pumpWidget(wrapWithApp(
+      SettingsPage(
         categories: categories,
         onChanged: (_) {},
         onLocaleChanged: (_) {},
@@ -39,9 +45,10 @@ void main() {
   });
 
   testWidgets('広告スイッチの切り替え', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final categories = [Category(id: 1, name: 'A', createdAt: DateTime.now())];
-    await tester.pumpWidget(MaterialApp(
-      home: SettingsPage(
+    await tester.pumpWidget(wrapWithApp(
+      SettingsPage(
         categories: categories,
         onChanged: (_) {},
         onLocaleChanged: (_) {},

@@ -11,31 +11,44 @@ import 'package:oouchi_stock/presentation/pages/add_category_page.dart';
 // 言語変更時にアプリ全体のロケールを更新するため MyAppState を参照
 import 'package:oouchi_stock/main.dart';
 
-/// 買い物予報画面
-/// ホーム画面のメニューから遷移し、今買っておいた方が良い商品を表示する
+/// @brief 買い物リスト画面（BuyListPage）
+///
+/// 画面名: 買い物リスト画面（BuyListPage）
+/// ボトムナビゲーションやメニューから遷移し、購入予定商品の表示・手入力追加（+ボタン）・スワイプ購入完了操作を提供する
 class BuyListPage extends StatefulWidget {
-  /// 外部から渡されるカテゴリ一覧
+  /// categories: 外部から渡されるカテゴリ一覧（任意）
   final List<Category>? categories;
-  /// テスト用に ViewModel を差し替え可能
+
+  /// viewModel: テスト用に差し替え可能な ViewModel（任意）
   final BuyListViewModel? viewModel;
 
+  /// @brief BuyListPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param categories 初期カテゴリ一覧（任意）
+  /// @param viewModel 差し替え用 ViewModel（任意）
   BuyListPage({
     super.key,
     this.categories,
     this.viewModel,
   });
 
+  /// @brief 買い物リスト画面の状態管理クラスを生成する
+  /// @return 生成された BuyListPageState インスタンス
   @override
   State<BuyListPage> createState() => BuyListPageState();
 }
 
-/// BuyListPage の状態クラス。画面表示時や更新時の処理を行う
+/// @brief BuyListPage の状態クラス
+///
+/// 画面表示時・タブ再表示時の更新処理、検索バーからの手入力追加およびリスト描画を制御する
 class BuyListPageState extends State<BuyListPage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final BuyListViewModel _viewModel;
-  /// 検索バー制御用コントローラ
+
+  /// _searchController: 検索・手入力追加バー制御用コントローラ
   late final SearchController _searchController;
 
+  /// @brief 画面初期化時に ViewModel と検索コントローラを生成し初期データを読み込む
   @override
   void initState() {
     super.initState();
@@ -48,11 +61,13 @@ class BuyListPageState extends State<BuyListPage> {
     _viewModel.load(initialCategories: widget.categories);
   }
 
-  /// 画面が再表示されたときに最新情報を取得する
+  /// @brief 画面が再表示されたときに最新情報を再取得する
+  /// @return 再取得完了を表す Future
   Future<void> refresh() async {
     await _viewModel.refresh();
   }
 
+  /// @brief 画面破棄時に ViewModel と検索コントローラを解放する
   @override
   void dispose() {
     _viewModel.dispose();
@@ -60,6 +75,9 @@ class BuyListPageState extends State<BuyListPage> {
     super.dispose();
   }
 
+  /// @brief 買い物リスト画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 手入力検索バーと買い物カード一覧を含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     if (!_viewModel.loaded || _viewModel.condition == null) {

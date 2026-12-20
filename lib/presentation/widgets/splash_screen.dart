@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// スプラッシュ画面
-/// アプリ起動時の初期化中に表示される。アプリアイコンとローディングインジケータを
-/// 画面中央に配置するシンプルな画面。
+/// @brief スプラッシュ画面ウィジェット
+///
+/// 画面名: アプリ起動時初期化画面（SplashScreen）
+/// アプリ起動時の初期化中に表示され、アプリアイコンとローディングインジケータを画面中央に配置する
 class SplashScreen extends StatelessWidget {
+  /// @brief SplashScreen のコンストラクタ
+  /// @param key ウィジェットキー
   const SplashScreen({super.key});
 
+  /// @brief スプラッシュ画面のレイアウトを構築する
+  /// @param context ビルドコンテキスト
+  /// @return アプリアイコンと進行インジケータを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -7,18 +7,33 @@ import 'package:oouchi_stock/presentation/pages/add_item_type_page.dart';
 import 'package:oouchi_stock/presentation/pages/edit_item_type_page.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 
-/// 品種設定画面。カテゴリ別にタブで品種を一覧表示する
+/// @brief 品種設定画面（ItemTypeSettingsPage）
+///
+/// 画面名: 品種設定画面
+/// カテゴリ別タブで登録済み品種を一覧表示し、スワイプ削除・タップで編集画面遷移・FABで追加画面遷移を行う
 class ItemTypeSettingsPage extends StatefulWidget {
+  /// categories: タブ表示および品種追加・編集画面へ渡すカテゴリ一覧
   final List<Category> categories;
+
+  /// @brief ItemTypeSettingsPage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param categories カテゴリ一覧
   const ItemTypeSettingsPage({super.key, required this.categories});
 
+  /// @brief 品種設定画面の状態管理クラスを生成する
+  /// @return 生成された _ItemTypeSettingsPageState インスタンス
   @override
   State<ItemTypeSettingsPage> createState() => _ItemTypeSettingsPageState();
 }
 
+/// @brief ItemTypeSettingsPage の状態管理クラス
+///
+/// 品種一覧の監視、スワイプ削除処理、カテゴリ別タブリストの構築を担当する
 class _ItemTypeSettingsPageState extends State<ItemTypeSettingsPage> {
+  /// _viewModel: 品種一覧状態と削除処理を管理する ViewModel
   late final ItemTypeSettingsViewModel _viewModel;
 
+  /// @brief 画面初期化時に ViewModel を生成して変更リスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -26,12 +41,16 @@ class _ItemTypeSettingsPageState extends State<ItemTypeSettingsPage> {
       ..addListener(() { if (mounted) setState(() {}); });
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
+  /// @brief スワイプ確定時に指定品種を削除し結果をスナックバーで通知する
+  /// @param item 削除対象の品種エンティティ
+  /// @return 削除処理完了を表す Future
   Future<void> _delete(ItemType item) async {
     setState(() {
       // スワイプ直後にカードを非表示にするためリストから削除
@@ -54,6 +73,9 @@ class _ItemTypeSettingsPageState extends State<ItemTypeSettingsPage> {
     }
   }
 
+  /// @brief 指定カテゴリに属する品種一覧の ListView を構築する
+  /// @param category 絞り込み対象のカテゴリ名
+  /// @return スワイプ削除およびタップ編集遷移可能な ListView ウィジェット
   Widget _buildList(String category) {
     final items = _viewModel.list.where((e) => e.category == category).toList();
     return ListView(
@@ -108,6 +130,9 @@ class _ItemTypeSettingsPageState extends State<ItemTypeSettingsPage> {
     );
   }
 
+  /// @brief 品種設定画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return カテゴリタブ・品種リスト・追加FABを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     if (widget.categories.isEmpty) {

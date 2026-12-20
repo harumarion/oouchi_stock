@@ -6,14 +6,33 @@ import 'package:oouchi_stock/core/utils/unit_localization.dart';
 import 'package:oouchi_stock/core/utils/item_type_localization.dart';
 import 'package:oouchi_stock/core/utils/input_validators.dart';
 
-/// 商品登録・編集共通の入力フォームウィジェット
-/// 画面名: 在庫追加・編集ページ
+/// @brief 商品登録・編集共通の入力フォームウィジェット
+///
+/// 画面名: 在庫追加画面（AddInventoryPage）・在庫編集画面（EditInventoryPage）
+/// 商品名・カテゴリ・品種・数量・容量・単位・メモの入力および保存ボタン押下イベントを提供する
 class InventoryForm extends StatelessWidget {
+  /// viewModel: 在庫フォームの入力状態とバリデーションを管理する ViewModel
   final InventoryFormViewModel viewModel;
+
+  /// includeQuantity: 個数増減コントロールと総容量表示を含めるかどうか
   final bool includeQuantity;
+
+  /// onSave: 保存ボタン押下時のコールバック
   final VoidCallback onSave;
+
+  /// quantity: 現在の在庫個数
   final double quantity;
+
+  /// onQuantityChanged: 個数増減ボタン押下時のコールバック（増減値を受け取る）
   final void Function(double delta)? onQuantityChanged;
+
+  /// @brief InventoryForm のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param viewModel フォーム状態管理用 ViewModel
+  /// @param onSave 保存ボタン押下時のコールバック
+  /// @param includeQuantity 個数入力欄を表示する場合 true
+  /// @param quantity 初期または現在の個数
+  /// @param onQuantityChanged 個数変更時のコールバック
   const InventoryForm({
     super.key,
     required this.viewModel,
@@ -23,6 +42,9 @@ class InventoryForm extends StatelessWidget {
     this.onQuantityChanged,
   });
 
+  /// @brief 商品登録・編集フォームウィジェットを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 入力項目と保存ボタンを含む Form ウィジェット
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;

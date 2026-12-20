@@ -15,55 +15,89 @@ import 'package:oouchi_stock/domain/repositories/item_type_repository.dart';
 import 'package:oouchi_stock/domain/repositories/price_repository.dart';
 import 'package:oouchi_stock/domain/repositories/settings_repository.dart';
 
-/// リポジトリをまとめて生成・キャッシュするコンポジションルート用ファクトリ
+/// @brief リポジトリをまとめて生成・キャッシュするコンポジションルート用ファクトリクラス
+///
+/// アプリ全体で利用する各種リポジトリ実装の遅延生成およびテスト時の差し替えを提供する
 class RepositoryFactory {
+  /// @brief 外部からの直接インスタンス化を防ぐプライベートコンストラクタ
   RepositoryFactory._internal();
 
-  /// シングルトンインスタンス
+  /// instance: RepositoryFactory のシングルトンインスタンス
   static final RepositoryFactory instance = RepositoryFactory._internal();
 
+  /// _inventoryRepository: 在庫リポジトリのキャッシュインスタンス
   InventoryRepository? _inventoryRepository;
+
+  /// _priceRepository: 価格リポジトリのキャッシュインスタンス
   PriceRepository? _priceRepository;
+
+  /// _buyListRepository: 買い物リストリポジトリのキャッシュインスタンス
   BuyListRepository? _buyListRepository;
+
+  /// _buyPredictionRepository: 買い物予報リポジトリのキャッシュインスタンス
   BuyPredictionRepository? _buyPredictionRepository;
+
+  /// _categoryRepository: カテゴリリポジトリのキャッシュインスタンス
   CategoryRepository? _categoryRepository;
+
+  /// _itemTypeRepository: 品種リポジトリのキャッシュインスタンス
   ItemTypeRepository? _itemTypeRepository;
+
+  /// _adConfigRepository: 広告設定リポジトリのキャッシュインスタンス
   AdConfigRepository? _adConfigRepository;
+
+  /// _settingsRepository: ローカル設定リポジトリのキャッシュインスタンス
   SettingsRepository? _settingsRepository;
 
-  /// 在庫リポジトリ
+  /// @brief 在庫リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return InventoryRepository インスタンス
   InventoryRepository get inventoryRepository =>
       _inventoryRepository ??= InventoryRepositoryImpl();
 
-  /// 価格リポジトリ
+  /// @brief 価格リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return PriceRepository インスタンス
   PriceRepository get priceRepository =>
       _priceRepository ??= PriceRepositoryImpl();
 
-  /// 買い物リストリポジトリ
+  /// @brief 買い物リストリポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return BuyListRepository インスタンス
   BuyListRepository get buyListRepository =>
       _buyListRepository ??= BuyListRepositoryImpl();
 
-  /// 買い物予報リポジトリ
+  /// @brief 買い物予報リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return BuyPredictionRepository インスタンス
   BuyPredictionRepository get buyPredictionRepository =>
       _buyPredictionRepository ??= BuyPredictionRepositoryImpl();
 
-  /// カテゴリリポジトリ
+  /// @brief カテゴリリポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return CategoryRepository インスタンス
   CategoryRepository get categoryRepository =>
       _categoryRepository ??= CategoryRepositoryImpl();
 
-  /// 品種リポジトリ
+  /// @brief 品種リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return ItemTypeRepository インスタンス
   ItemTypeRepository get itemTypeRepository =>
       _itemTypeRepository ??= ItemTypeRepositoryImpl();
 
-  /// 広告設定リポジトリ
+  /// @brief 広告設定リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return AdConfigRepository インスタンス
   AdConfigRepository get adConfigRepository =>
       _adConfigRepository ??= AdConfigRepositoryImpl();
 
-  /// ローカル設定リポジトリ
+  /// @brief ローカル設定リポジトリを取得する（未生成の場合は生成してキャッシュする）
+  /// @return SettingsRepository インスタンス
   SettingsRepository get settingsRepository =>
       _settingsRepository ??= SettingsRepositoryImpl();
 
-  /// テスト用に各リポジトリを差し替える
+  /// @brief テスト用に各リポジトリの実装をモック等へ差し替える
+  /// @param inventoryRepository 差し替える在庫リポジトリ
+  /// @param priceRepository 差し替える価格リポジトリ
+  /// @param buyListRepository 差し替える買い物リストリポジトリ
+  /// @param buyPredictionRepository 差し替える買い物予報リポジトリ
+  /// @param categoryRepository 差し替えるカテゴリリポジトリ
+  /// @param itemTypeRepository 差し替える品種リポジトリ
+  /// @param adConfigRepository 差し替える広告設定リポジトリ
+  /// @param settingsRepository 差し替えるローカル設定リポジトリ
   void configureForTest({
     InventoryRepository? inventoryRepository,
     PriceRepository? priceRepository,
@@ -86,7 +120,7 @@ class RepositoryFactory {
     if (settingsRepository != null) _settingsRepository = settingsRepository;
   }
 
-  /// テスト用にリポジトリのキャッシュをリセットする
+  /// @brief テスト用にキャッシュされた各リポジトリインスタンスをリセットする
   void resetForTest() {
     _inventoryRepository = null;
     _priceRepository = null;

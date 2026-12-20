@@ -13,20 +13,32 @@ import 'package:oouchi_stock/presentation/widgets/scrolling_text.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
 import 'package:oouchi_stock/presentation/widgets/card_menu_button.dart';
 
-/// セール情報管理画面
+/// @brief セール情報管理画面（PriceListPage）
+///
+/// 画面名: セール情報管理画面
+/// カテゴリ切り替えボタンで対象カテゴリを選び、登録された価格情報一覧と追加FABを表示する
 class PriceListPage extends StatefulWidget {
+  /// @brief PriceListPage のコンストラクタ
+  /// @param key ウィジェットキー
   const PriceListPage({super.key});
 
+  /// @brief セール情報管理画面の状態管理クラスを生成する
+  /// @return 生成された _PriceListPageState インスタンス
   @override
   State<PriceListPage> createState() => _PriceListPageState();
 }
 
+/// @brief PriceListPage の状態管理クラス
+///
+/// カテゴリ一覧の読み込みと選択中カテゴリインデックスを管理する
 class _PriceListPageState extends State<PriceListPage> {
-  /// 画面全体の状態を管理する ViewModel
+  /// _viewModel: 画面全体の状態を管理する ViewModel
   late final PriceListViewModel _viewModel;
-  // SegmentedButton で選択中のカテゴリインデックス
+
+  /// _index: SegmentedButton で選択中のカテゴリインデックス
   int _index = 0;
 
+  /// @brief 画面初期化時に ViewModel を生成してカテゴリを読み込む
   @override
   void initState() {
     super.initState();
@@ -41,14 +53,16 @@ class _PriceListPageState extends State<PriceListPage> {
     _viewModel.load();
   }
 
+  /// @brief 画面破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
-
-
+  /// @brief セール情報管理画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return カテゴリタブ・価格一覧・セール追加FABを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     if (!_viewModel.loaded) {
@@ -118,26 +132,40 @@ class _PriceListPageState extends State<PriceListPage> {
 
 }
 
-/// カテゴリ別セール一覧ウィジェット
+/// @brief カテゴリ別セール情報一覧ウィジェット（PriceCategoryList）
+///
+/// 画面名: セール情報管理画面（PriceListPage 内のカテゴリ別リスト領域）
+/// 検索バー、並び替えチップ、期限切れ表示スイッチ、カードタップ詳細遷移、スワイプ削除、メニューからの買い物リスト追加を提供する
 class PriceCategoryList extends StatefulWidget {
-  /// 表示対象のカテゴリ名
+  /// category: 表示対象のカテゴリ名
   final String category;
 
-  /// テスト用に注入する ViewModel (通常は null)
+  /// viewModel: テスト用に注入する ViewModel（通常は null）
   final PriceCategoryListViewModel? viewModel;
 
+  /// @brief PriceCategoryList のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param category 表示対象のカテゴリ名
+  /// @param viewModel テスト注入用 ViewModel（任意）
   const PriceCategoryList({super.key, required this.category, this.viewModel});
 
+  /// @brief カテゴリ別セール一覧の状態管理クラスを生成する
+  /// @return 生成された _PriceCategoryListState インスタンス
   @override
   State<PriceCategoryList> createState() => _PriceCategoryListState();
 }
 
+/// @brief PriceCategoryList の状態管理クラス
+///
+/// カテゴリ別価格リストの監視、並び替え・期限フィルタ・削除・ボトムシート操作を制御する
 class _PriceCategoryListState extends State<PriceCategoryList> {
-  /// カテゴリリストを管理する ViewModel
+  /// _viewModel: カテゴリリストを管理する ViewModel
   late PriceCategoryListViewModel _viewModel;
-  /// Dismissible処理中に保持する削除済みID一覧
+
+  /// _removedIds: Dismissible 処理中に保持する削除済みID集合
   final Set<String> _removedIds = {};
 
+  /// @brief 初期化時にカテゴリ別価格リストの ViewModel を生成する
   @override
   void initState() {
     super.initState();
@@ -146,6 +174,8 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     _viewModel.addListener(() { if (mounted) setState(() {}); });
   }
 
+  /// @brief カテゴリまたは注入 ViewModel が変更された際に ViewModel を差し替える
+  /// @param oldWidget 更新前の PriceCategoryList ウィジェット
   @override
   void didUpdateWidget(covariant PriceCategoryList oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -160,15 +190,18 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     }
   }
 
+  /// @brief ウィジェット破棄時に ViewModel のリソースを解放する
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
   }
 
-  /// メニューボタン押下時に操作一覧を表示する
+  /// @brief メニューボタン押下時に操作一覧のボトムシートを表示する
   ///
   /// セール情報管理画面では「買い物リストへ追加」のみ表示する
+  /// @param context ビルドコンテキスト
+  /// @param info 操作対象の価格情報エンティティ
   void _showActions(BuildContext context, PriceInfo info) {
     final loc = AppLocalizations.of(context)!;
     showModalBottomSheet(
@@ -195,6 +228,9 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     );
   }
 
+  /// @brief 検索バー・価格一覧・並び替えボトムシートを組み合わせたUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return Column ウィジェット
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -227,8 +263,11 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     );
   }
 
-  /// セール情報管理画面のリスト本体。
-  /// 取得状況に応じてローディングやエラー表示を切り替える
+  /// @brief セール情報管理画面のリスト本体を構築する
+  ///
+  /// 取得状況に応じてローディング・エラー・空表示・価格カードリストを切り替える
+  /// @param context ビルドコンテキスト
+  /// @return リスト表示用ウィジェット
   Widget _buildListContent(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     if (_viewModel.loading) {
@@ -370,7 +409,9 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     );
   }
 
-  /// 並び替えチップと期限表示スイッチを表示するボトムシート
+  /// @brief 並び替えチップと期限切れ表示スイッチを配置したボトムシートを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 並び替え・絞り込み操作パネルの Material ウィジェット
   Widget _buildBottomSheet(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     return Material(
@@ -418,6 +459,9 @@ class _PriceCategoryListState extends State<PriceCategoryList> {
     );
   }
 
+  /// @brief 日付を表示用文字列（yyyy/M/d）に整形する
+  /// @param d 整形対象の日時
+  /// @return 年/月/日形式の文字列
   String _formatDate(DateTime d) {
     return '${d.year}/${d.month}/${d.day}';
   }

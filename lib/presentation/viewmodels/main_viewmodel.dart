@@ -17,41 +17,44 @@ import 'package:oouchi_stock/domain/usecases/auto_add_prediction_item.dart';
 import 'package:oouchi_stock/domain/usecases/auto_add_buy_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// アプリ全体�E状態を管琁E��めEViewModel
-/// 初期化や言語設定、E��信状況�E監視を拁E��すめE
+/// @brief アプリ全体の状態を管理する ViewModel
+///
+/// アプリ起動時の初期化処理、言語設定、通知設定、および通信状況の監視を担当する。
 class MainViewModel extends ChangeNotifier {
-  /// DI ファクトリ�E�アプリ全体�E自動�E琁E��利用する依存を雁E��E��E
+  /// _factory: DI ファクトリ（アプリ全体の自動処理で利用する依存を集約）
   final DependencyFactory _factory;
 
-  /// 初期化完亁E��ラグ
+  /// initialized: アプリの初期化処理が完了したかどうか
   bool initialized = false;
 
-  /// ログイン済みフラグ
+  /// loggedIn: ユーザーがログイン済みかどうか
   bool loggedIn = false;
 
-  /// 現在のロケール
+  /// locale: 現在適用中のアプリロケール
   Locale? locale;
 
-  /// スナックバ�E表示用キー
+  /// messengerKey: 通信状態変化などのスナックバー表示用キー
   final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
+  /// _connSub: ネットワーク接続状態変化ストリームの購読オブジェクト
   StreamSubscription<List<ConnectivityResult>>? _connSub;
 
-  /// 初期化�E琁E��実衁E
+  /// @brief アプリ起動時に Firebase・広告・認証・ローカル設定の初期化処理を実行する
+  /// @return 非同期処理の完了を表す Future
   Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
     try {
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
       try {
-        // WebView が利用可能なとき�Eみ庁E�� SDK を�E期化
-        // WebView が無効な端末で PacProcessor 例外が出る�Eを防ぁE
+        // WebView が利用可能なときのみ広告 SDK を初期化
+        // WebView が無効な端末で PacProcessor 例外が出るのを防ぐ
         if (await WebViewChecker.isAvailable()) {
           await MobileAds.instance.initialize();
         } else {
           debugPrint('WebView not available, skip MobileAds initialization');
         }
       } catch (e, s) {
-        // 予期せぬ琁E��で初期化に失敗してもアプリが落ちなぁE��ぁE��グのみ出劁E
+        // 予期せぬ理由で初期化に失敗してもアプリが落ちないようログのみ出力
         debugPrint('MobileAds initialize failed: $e\n$s');
       }
       final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
@@ -60,7 +63,7 @@ class MainViewModel extends ChangeNotifier {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         loggedIn = true;
-        // 起動速度を優先し、E��知設定と自動評価はスプラチE��ュ解除と並行してバックグラウンドで実行すめE
+        // 起動速度を優先し、通知設定と自動評価はスプラッシュ解除と並行してバックグラウンドで実行する
         unawaited(_setupNotification());
         unawaited(_runAutoEvaluation());
       }
@@ -73,7 +76,8 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
-  /// 通知設定を行う
+  /// @brief 週次の買い物リスト通知を初期設定しスケジュール登録する
+  /// @return 非同期処理の完了を表す Future
   Future<void> _setupNotification() async {
     try {
       final locale = WidgetsBinding.instance.platformDispatcher.locale;
@@ -90,11 +94,15 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
+  /// @brief アプリ全体の状態を管理する MainViewModel を生成する
+  /// @param factory テスト時などに差し替え可能な DI ファクトリ
   MainViewModel({DependencyFactory? factory})
       : _factory = factory ?? DependencyFactory.instance;
 
-  /// 在庫と価格を評価し、買ぁE��予報・買ぁE��リストをまとめて更新する
-  /// N+1 クエリを防ぐため、忁E��な (category, itemType) ペアを重褁E��除して並列取得すめE
+  /// @brief 在庫と価格を評価し、買い物予報・買い物リストをまとめて更新する
+  ///
+  /// N+1 クエリを防ぐため、必要な (category, itemType) ペアを重複排除して並列取得する。
+  /// @return 非同期処理の完了を表す Future
   Future<void> _runAutoEvaluation() async {
     try {
       final FetchAllInventory fetchAll = _factory.createFetchAllInventory();
@@ -112,7 +120,7 @@ class MainViewModel extends ChangeNotifier {
       final AutoAddBuyItem autoBuyList =
           _factory.createAutoAddBuyItem(decision);
 
-      // 重褁E��めE(category, itemType) をまとめて並列取征E
+      // 重複する (category, itemType) をまとめて並列取得
       final typeKeys = <String, ({String category, String itemType})>{};
       for (final inv in list) {
         final key = '${inv.category}\u0000${inv.itemType}';
@@ -147,7 +155,8 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
-  /// 端末設定から保存済みロケールを読み込む
+  /// @brief 端末の SharedPreferences から保存済みロケールを読み込んで適用する
+  /// @return 非同期処理の完了を表す Future
   Future<void> _loadLocale() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString('locale');
@@ -157,7 +166,8 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
-  /// ログイン完亁E���E処琁E��行う
+  /// @brief ログイン完了時にログイン状態を更新し、通知設定と自動評価を開始する
+  /// @return 非同期処理の完了を表す Future
   Future<void> onLoggedIn() async {
     loggedIn = true;
     notifyListeners();
@@ -165,7 +175,9 @@ class MainViewModel extends ChangeNotifier {
     unawaited(_runAutoEvaluation());
   }
 
-  /// アプリ全体�Eロケールを更新
+  /// @brief 設定画面などで言語変更時にアプリ全体のロケールを更新して永続化する
+  /// @param value 新しく設定するロケール
+  /// @return 非同期処理の完了を表す Future
   Future<void> updateLocale(Locale value) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -178,7 +190,7 @@ class MainViewModel extends ChangeNotifier {
     }
   }
 
-  /// 接続状態�E監視を開姁E
+  /// @brief 初回フレーム描画後にネットワーク接続状態の監視を開始し、変化時にスナックバーで通知する
   void startConnectivityWatch() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _connSub = Connectivity().onConnectivityChanged.listen((results) {
@@ -195,6 +207,7 @@ class MainViewModel extends ChangeNotifier {
     });
   }
 
+  /// @brief ViewModel 破棄時にネットワーク接続監視ストリームの購読を解除する
   @override
   void dispose() {
     _connSub?.cancel();

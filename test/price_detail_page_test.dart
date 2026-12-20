@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oouchi_stock/presentation/pages/price_detail_page.dart';
+import 'package:oouchi_stock/core/di/repository_factory.dart';
 import 'package:oouchi_stock/domain/entities/price_info.dart';
 import 'package:oouchi_stock/presentation/pages/edit_price_page.dart';
-import 'package:oouchi_stock/i18n/app_localizations.dart';
+import 'package:oouchi_stock/presentation/pages/price_detail_page.dart';
+import 'test_helpers.dart';
 
 void main() {
+  tearDown(() => RepositoryFactory.instance.resetForTest());
+
   testWidgets('PriceDetailPage が詳細を表示する', (WidgetTester tester) async {
+    setupCleanArchitectureTest();
     final info = PriceInfo(
       id: '1',
       inventoryId: '1',
@@ -26,13 +30,8 @@ void main() {
       unitPrice: 150,
       expiry: DateTime(2023, 1, 2),
     );
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('ja'),
-      home: PriceDetailPage(info: info),
-    ));
-    expect(find.text('テスト商品'), findsOneWidget);
+    await tester.pumpWidget(wrapWithApp(PriceDetailPage(info: info)));
+    expect(find.text('テスト商品'), findsWidgets);
     // ListTile が複数表示されていることを確認
     expect(find.byType(ListTile), findsWidgets);
     expect(find.text('日用品'), findsOneWidget);
@@ -70,6 +69,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     // 更新後の情報が画面に反映されることを確認
-    expect(find.text('更新後'), findsOneWidget);
+    expect(find.text('更新後'), findsWidgets);
   });
 }

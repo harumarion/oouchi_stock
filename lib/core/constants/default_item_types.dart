@@ -1,9 +1,9 @@
-import 'dart:math';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:oouchi_stock/core/utils/firestore_refs.dart';
 // 品種デフォルト値などの共通定数を利用
 import 'package:oouchi_stock/core/utils/constants.dart';
 
+/// @brief カテゴリごとの初期品種一覧定義
+///
+/// defaultItemTypes: カテゴリ名をキー、初期登録する品種名リストを値として保持するマップ
 const Map<String, List<String>> defaultItemTypes = {
   '冷蔵庫': [itemTypeOther],
   '冷凍庫': [itemTypeOther],
@@ -25,23 +25,3 @@ const Map<String, List<String>> defaultItemTypes = {
     'ハンドソープ',
   ],
 };
-
-Future<void> insertDefaultItemTypes() async {
-  final snapshot = await userCollection('itemTypes').get();
-  if (snapshot.docs.isNotEmpty) return;
-  final batch = FirebaseFirestore.instance.batch();
-  final random = Random();
-  final now = Timestamp.now();
-  defaultItemTypes.forEach((category, list) {
-    for (final name in list) {
-      final doc = userCollection('itemTypes').doc();
-      batch.set(doc, {
-        'id': random.nextInt(0xffffffff),
-        'category': category,
-        'name': name,
-        'createdAt': now,
-      });
-    }
-  });
-  await batch.commit();
-}

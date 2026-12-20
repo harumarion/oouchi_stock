@@ -4,25 +4,41 @@ import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/i18n/app_localizations.dart';
 import 'package:oouchi_stock/presentation/viewmodels/edit_item_type_viewmodel.dart';
 
-/// アイテム種別を編集する画面
-
+/// @brief 品種（アイテム種別）を編集する画面（EditItemTypePage）
+///
+/// 画面名: 品種編集画面
+/// 既存の品種名および紐づくカテゴリを変更し、保存ボタン押下で更新する
 class EditItemTypePage extends StatefulWidget {
+  /// itemType: 編集対象の品種エンティティ
   final ItemType itemType;
+
+  /// categories: ドロップダウン選択肢に表示するカテゴリ一覧
   final List<Category> categories;
+
+  /// @brief EditItemTypePage のコンストラクタ
+  /// @param key ウィジェットキー
+  /// @param itemType 編集対象の品種
+  /// @param categories カテゴリ一覧
   const EditItemTypePage({
     super.key,
     required this.itemType,
     required this.categories,
   });
 
+  /// @brief 品種編集画面の状態管理クラスを生成する
+  /// @return 生成された _EditItemTypePageState インスタンス
   @override
   State<EditItemTypePage> createState() => _EditItemTypePageState();
 }
 
+/// @brief EditItemTypePage の状態管理クラス
+///
+/// 品種名・カテゴリの編集および保存ボタン押下時の更新処理を制御する
 class _EditItemTypePageState extends State<EditItemTypePage> {
-  /// 画面状態を管理する ViewModel
+  /// _viewModel: 画面状態を管理する ViewModel
   late final EditItemTypeViewModel _viewModel;
 
+  /// @brief 画面初期化時に編集用 ViewModel を生成して変更リスナーを登録する
   @override
   void initState() {
     super.initState();
@@ -35,6 +51,8 @@ class _EditItemTypePageState extends State<EditItemTypePage> {
     });
   }
 
+  /// @brief 保存ボタン押下時に品種更新を実行し結果を通知して画面を閉じる
+  /// @return 保存処理完了を表す Future
   Future<void> _save() async {
     try {
       await _viewModel.save();
@@ -51,6 +69,9 @@ class _EditItemTypePageState extends State<EditItemTypePage> {
     }
   }
 
+  /// @brief 品種編集画面のUIを構築する
+  /// @param context ビルドコンテキスト
+  /// @return 品種入力フォームと保存ボタンを含む Scaffold ウィジェット
   @override
   Widget build(BuildContext context) {
     return Scaffold(

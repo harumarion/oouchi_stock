@@ -1,56 +1,76 @@
-/// セール情報を表すエンティティ
+/// @brief PriceInfo: セール情報を表すエンティティ
+///
+/// 在庫に紐づく価格調査情報（通常価格・セール価格・単価・店舗・セール期限など）を保持する。
 class PriceInfo {
-  /// ドキュメントID
+  /// id: ドキュメントID
   final String id;
 
-  /// ひも付く在庫ID
+  /// inventoryId: ひも付く在庫ID
   final String inventoryId;
 
-  /// 調査日
+  /// checkedAt: 調査日
   final DateTime checkedAt;
 
-  /// カテゴリ名
+  /// category: カテゴリ名
   final String category;
 
-  /// 品種名
+  /// itemType: 品種名
   final String itemType;
 
-  /// 商品名
+  /// itemName: 商品名
   final String itemName;
 
-  /// 購入数
+  /// count: 購入数
   final double count;
 
-  /// 単位
+  /// unit: 単位
   final String unit;
 
-  /// 1個あたり容量
+  /// volume: 1個あたり容量
   final double volume;
 
-  /// 総容量
+  /// totalVolume: 総容量
   final double totalVolume;
 
-  /// 通常価格
+  /// regularPrice: 通常価格
   final double regularPrice;
 
-  /// セール価格
+  /// salePrice: セール価格
   final double salePrice;
 
-  /// 購入店舗
+  /// shop: 購入店舗
   final String shop;
 
-  /// 承認ページURL
+  /// approvalUrl: 承認ページURL
   final String approvalUrl;
 
-  /// メモ
+  /// memo: メモ
   final String memo;
 
-  /// 単価
+  /// unitPrice: 単価
   final double unitPrice;
 
-  /// セール期限
+  /// expiry: セール期限
   final DateTime expiry;
 
+  /// @brief PriceInfo インスタンスを生成する
+  /// @param id ドキュメントID
+  /// @param inventoryId ひも付く在庫ID
+  /// @param checkedAt 調査日
+  /// @param category カテゴリ名
+  /// @param itemType 品種名
+  /// @param itemName 商品名
+  /// @param count 購入数
+  /// @param unit 単位
+  /// @param volume 1個あたり容量
+  /// @param totalVolume 総容量
+  /// @param regularPrice 通常価格
+  /// @param salePrice セール価格
+  /// @param shop 購入店舗
+  /// @param approvalUrl 承認ページURL
+  /// @param memo メモ
+  /// @param unitPrice 単価
+  /// @param expiry セール期限
   PriceInfo({
     required this.id,
     required this.inventoryId,
@@ -71,6 +91,8 @@ class PriceInfo {
     required this.expiry,
   });
 
-  /// セール期限が [date] より前かどうか判定
+  /// @brief セール期限が指定日時より前かどうかを判定する
+  /// @param date 判定基準となる日時
+  /// @return セール期限が [date] より前の場合は true、それ以外は false
   bool isExpired(DateTime date) => expiry.isBefore(date);
 }

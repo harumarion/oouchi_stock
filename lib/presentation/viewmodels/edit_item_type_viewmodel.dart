@@ -6,28 +6,32 @@ import 'package:oouchi_stock/domain/entities/category.dart';
 import 'package:oouchi_stock/domain/usecases/update_item_type.dart';
 import 'package:oouchi_stock/core/di/dependency_factory.dart';
 
-/// 品種編集画面の状態を管理する ViewModel
+/// @brief 品種編集画面（EditItemTypePage）の状態を管理する ViewModel
+///
+/// 編集対象品種の名称および紐づくカテゴリの変更状態を保持し、更新処理を担当する。
 class EditItemTypeViewModel extends ChangeNotifier {
-  /// 品種更新ユースケース
-  /// アイテム種別設定画面で保存ボタンを押した際に呼ぶユースケース
+  /// _usecase: 品種更新ユースケース（アイテム種別設定画面で保存ボタンを押した際に呼ぶユースケース）
   final UpdateItemType _usecase =
       DependencyFactory.instance.createUpdateItemType();
 
-  /// フォームキー
+  /// formKey: 品種編集フォームのバリデーション用キー
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// 編集対象品種
+  /// original: 編集対象の元品種エンティティ
   final ItemType original;
 
-  /// 品種名
+  /// name: 編集中の品種名
   String name;
 
-  /// 選択中のカテゴリ
+  /// category: 選択中のカテゴリ
   Category? category;
 
-  /// 選択可能なカテゴリ一覧
+  /// categories: 選択可能なカテゴリ一覧
   final List<Category> categories;
 
+  /// @brief 編集対象品種とカテゴリ一覧を受け取り、初期値を設定して ViewModel を生成する
+  /// @param original 編集対象の品種エンティティ
+  /// @param categories 選択可能なカテゴリ一覧
   EditItemTypeViewModel(this.original, this.categories)
       : name = original.name {
     if (categories.isNotEmpty) {
@@ -38,7 +42,8 @@ class EditItemTypeViewModel extends ChangeNotifier {
     }
   }
 
-  /// 入力値を保存
+  /// @brief 品種編集画面で保存ボタンを押した際に変更内容を保存する
+  /// @return 非同期処理の完了を表す Future
   Future<void> save() async {
     final updated = ItemType(
       id: original.id,
