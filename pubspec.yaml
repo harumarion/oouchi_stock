@@ -44,8 +44,8 @@ dependencies:
   flutter_local_notifications: ^17.1.0
   shared_preferences: ^2.2.2
   connectivity_plus: ^6.0.3
-  google_fonts: ^4.0.3
-  google_mobile_ads: ^5.0.0
+  google_fonts: 9.0.0
+  google_mobile_ads: 9.3.0
   flex_color_picker: ^3.3.0
 
 dev_dependencies:
